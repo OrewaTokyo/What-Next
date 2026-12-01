@@ -38,6 +38,7 @@ const mkList = () => ({ entries: null, custom: "", status: "ALL", q: "", shown: 
 const lists = { anime: mkList(), manga: mkList() };
 let curType = "anime";
 const tt = m => { const t = m.title || {}, per = appCfg().naming[m.countryOfOrigin], p = per || localStorage.getItem("wn_tlang") || "ENGLISH"; return (p === "ROMAJI" ? t.romaji : p === "NATIVE" ? (t.native || t.romaji) : t.english) || t.english || t.romaji || "Untitled"; };
+const namingKey = () => { try{ return (localStorage.getItem("wn_tlang") || "") + JSON.stringify(appCfg().naming); }catch(_){ return ""; } };   // what decides which title is shown (see tt)
 const yearOf = m => (m.startDate && m.startDate.year) || 0;
 const SORTS = {
   UPDATED: (a, b) => b.updatedAt - a.updatedAt, TITLE: (a, b) => tt(a.m).localeCompare(tt(b.m)), SCORE: (a, b) => b.score - a.score,
@@ -58,7 +59,7 @@ function guardListLayout(){
     const body = $("#listBody"), card = body && body.querySelector(".lcard:not(.skel)");
     if($("#lists").hidden || !card) return;
     const cr = card.getBoundingClientRect(), br = body.getBoundingClientRect(), pr = body.parentElement.getBoundingClientRect();
-    if(cr.height >= 60 && br.width >= pr.width - 6) return;
+    if(cr.height >= 40 && br.width >= pr.width - 6) return;
     const n = $("#listNote"); n.hidden = false; n.classList.add("warn");
     n.textContent = "Display problem found: this copy of the app has old or mismatched files. Tap here to reload a clean copy.";
     n.onclick = () => cleanReload();
@@ -152,7 +153,8 @@ function renderList(opts){
   if(!L.entries) return;
   const y = window.scrollY, q = L.q.trim().toLowerCase();
   // Filtering and sorting a few thousand titles is the slow part, so it is done once per change of list, search, status or filters, not again for "Show more".
-  const mkey = [type, L.status, L.custom, q, JSON.stringify(f), L.rev].join("|");
+  const nk = namingKey();   // the title language is part of both keys, so changing it redraws the titles and re-sorts by the new names
+  const mkey = [type, L.status, L.custom, q, JSON.stringify(f), L.rev, nk].join("|");
   if(!L.memo || L.memo.key !== mkey){
     const rows = L.entries.filter(e => passes(e, f, type) && (!L.custom || (e.custom || []).includes(L.custom)) && (!q || (tt(e.m) + " " + (e.m.title.romaji || "")).toLowerCase().includes(q)));
     const view = (L.status === "ALL" ? rows : rows.filter(e => e.status === L.status)).slice();
@@ -174,7 +176,7 @@ function renderList(opts){
   cb.hidden = !(hasCustom || L.custom); cb.textContent = L.custom ? "List: " + L.custom : "Custom lists"; cb.setAttribute("aria-pressed", String(!!L.custom));
   $("#listCount").textContent = (L.status === "ALL" ? "All" : lab[L.status]) + (L.custom ? " · " + L.custom : "") + " (" + view.length + ")";
   const body = $("#listBody"), shown = Math.min(view.length, L.shown);
-  const sig = [type, L.status, L.custom, q, JSON.stringify(f), ly.layout, ly.cols, ly.hideUnscored, ly.hideProgress, ly.hideAir, ly.showNotes, ly.showPriority, ly.quick, L.rev, view.length].join("|");
+  const sig = [type, L.status, L.custom, q, JSON.stringify(f), ly.layout, ly.cols, ly.hideUnscored, ly.hideProgress, ly.hideAir, ly.showNotes, ly.showPriority, ly.quick, L.rev, view.length, nk].join("|");
   // Anime and Manga share this one box, so a list may only skip redrawing when the box still shows ITS cards (body.dataset.list).
   // Without that check, going back to a list that had not changed left the other list's cards on screen.
   const mine = body.dataset.list === type;

@@ -80,7 +80,7 @@
 #qvBox .go{margin-top:16px}
 
 /* Bug fixes and polish */
-#lists.hasbg .srow{background:transparent;background:color-mix(in srgb,var(--bg) 38%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#lists.hasbg .srow{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}   /* no tint and no blur: the picture shows straight through, so there is no darker band behind the chips (the chips have their own background) */
 .lrows .lair{top:auto;bottom:4px;left:4px;max-width:calc(100% - 8px)}
 .qvhead img{width:78px}
 .qvstat{margin-top:12px;gap:6px}

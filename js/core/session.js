@@ -43,6 +43,7 @@ function wipeAccountData(reason, lost){
 }
 // Changes that were waiting to sync get one last try (with a time limit), then the account is signed out.
 async function signOutExpired(){
+  try{ if(!state.uid) state.uid = Number(localStorage.getItem("wn_uid")) || 0; }catch(_){}   // at start the account is not checked yet; without its id nothing waiting could be sent
   try{ if(typeof pendingCount === "function" && pendingCount() && auth.token) await Promise.race([Promise.all(Object.keys(pend).map(id => pump(id))), sleep(10000)]); }catch(_){}
   let left = 0; try{ left = typeof pendingCount === "function" ? pendingCount() : 0; }catch(_){}
   wipeAccountData("expired", left);

@@ -79,6 +79,7 @@ async function tsAl(query, vars, token){
   const r = await tsReq("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ query, variables: vars }) });
   const left = parseInt(r.headers && r.headers.get("x-ratelimit-remaining")), reset = parseInt(r.headers && r.headers.get("x-ratelimit-reset"));
   if(!isNaN(left)){ tsRate.left = left; tsRate.reset = isNaN(reset) ? 0 : reset; }
+  if(r.status === 429 && typeof pacer !== "undefined"){ const ra = parseFloat(r.headers && r.headers.get("Retry-After")); pacer.setHold((ra > 0 ? ra : 60) * 1000); }   // the app's own requests wait too
   const b = r.body && typeof r.body === "object" ? r.body : {}, err = b.errors && b.errors[0];
   if(r.status === 401 || (err && /invalid token/i.test(err.message || ""))) throw tsFatal("The target AniList login has expired. Connect it again.");
   if(err){ const e = new Error(err.message || "AniList error"); e.status = err.status || r.status; throw e; }
@@ -183,12 +184,12 @@ async function tsDcFail(r, label, step, url){
 const tsNoPing = b => Object.assign({}, b, { allowed_mentions: { parse: [] } });
 async function tsDiscordPost(url, payload, label){
   const post = body => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(tsNoPing(body)) });
-  let r; try{ r = await post(payload); }catch(_){ throw tsNetErr(); }
+  let r, sent = payload; try{ r = await post(sent); }catch(_){ throw tsNetErr(); }
   if(r.status === 400){   // a forum channel wants a thread name
     let b = null; try{ b = await r.clone().json(); }catch(_){}
-    if(b && b.code === 220001) r = await post(Object.assign({ thread_name: "AniList Triple Sync · " + new Date().toLocaleDateString() }, payload));
+    if(b && b.code === 220001){ sent = Object.assign({ thread_name: "AniList Triple Sync · " + new Date().toLocaleDateString() }, payload); r = await post(sent); }
   }
-  if(r.status === 429){ let ra = 2; try{ ra = (await r.clone().json()).retry_after || 2; }catch(_){} await tsSleep(Math.min(10, ra) * 1000); r = await post(payload); }
+  if(r.status === 429){ let ra = 2; try{ ra = (await r.clone().json()).retry_after || 2; }catch(_){} await tsSleep(Math.min(10, ra) * 1000); r = await post(sent); }   // the retry keeps the thread name
   if(!r.ok) throw await tsDcFail(r, label || "log report webhook", "posting the report", url);
 }
 
@@ -397,6 +398,11 @@ async function maybeAutoSync(){
     if(Date.now() - m.last_run > Math.max(1, Number(c.autoHours) || 3) * 3600 * 1000) await tsRun(k, "delta", { auto: true });
   }
 }
+
+let tsAutoAt = 0;   // the repeat checks below look at most once every 9 minutes; the check at start (start.js) always runs
+const tsAutoTick = () => { if(Date.now() - tsAutoAt < 540000) return; tsAutoAt = Date.now(); maybeAutoSync(); };
+setInterval(() => { if(!document.hidden) tsAutoTick(); }, 900000);   // the app can stay open for days: check again every 15 minutes
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") setTimeout(tsAutoTick, 1500); });   // and when you come back to the app
 
 // ----- titles waiting to be removed, and titles that had problems -----
 async function tsPendingRemove(k){ await tsSeq([k], "delta", { forceRemove: true }); }

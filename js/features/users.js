@@ -79,7 +79,7 @@ function uBuildList(page){
 async function scoreMap(name, type){
   const key = (name + "|" + type).toLowerCase(); if(affCache.has(key)) return affCache.get(key);
   const map = new Map();
-  for(let c = 1; c <= 4; c++){
+  for(let c = 1; c <= 20; c++){
     const { json } = await gql(AFF_Q, { u: name, t: type, c }), col = json.data && json.data.MediaListCollection;
     if(!col) throw new Error((json.errors && json.errors[0] && json.errors[0].message) || "No data");
     for(const l of col.lists || []) for(const e of l.entries || []) if(e.score > 0) map.set(e.mediaId, e.score);

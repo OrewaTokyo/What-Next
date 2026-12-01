@@ -35,7 +35,7 @@ function actUnits(a){   // episodes or chapters in one activity ("watched episod
 async function loadActivityDays(force){
   const cur = actDays(); if(!force && Date.now() - cur.at < 300000) return cur.days;
   const id = await myId(), from = Math.floor(Date.now() / 1000) - 45 * 86400, out = {};
-  for(let p = 1; p <= 4; p++){
+  for(let p = 1; p <= 10; p++){
     const { json } = await gql(ACT_Q, { id, p, from }), pg = json.data && json.data.Page;
     if(!pg) throw new Error((json.errors && json.errors[0] && json.errors[0].message) || "No data");
     for(const x of pg.activities || []){ if(!x || !x.createdAt) continue; const k = dayKey(new Date(x.createdAt * 1000)); out[k] = (out[k] || 0) + actUnits(x); }
