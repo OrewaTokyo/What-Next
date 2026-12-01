@@ -3,7 +3,7 @@
 const TZ_F = "status score(format:POINT_100) progress completedAt{year} startedAt{year} media{id isAdult siteUrl format episodes chapters source studios(isMain:true){nodes{name}} title{romaji english native} countryOfOrigin coverImage{large} genres tags{name rank isMediaSpoiler} averageScore popularity startDate{year}}";
 const TZ_REF_Q = "query TasteRef($p:Int,$t:MediaType){Page(page:$p,perPage:50){media(type:$t,sort:POPULARITY_DESC,isAdult:false){id genres tags{name rank isMediaSpoiler}}}}";
 const TZ_REF_PAGES = 4;
-const tz = { type: "anime", token: 0, cache: {} };
+const tz = { type: "anime", token: 0, cache: {}, entries: {} };   // entries: your list as read, kept for "Compare with a friend"
 const tzKind = () => tz.type === "manga" ? "manga" : "anime";
 
 // The "average fan" sample: the most popular titles on AniList. Saved on this device with the 3-day card cache.
@@ -119,6 +119,7 @@ function tzRender(rep){
   vb.append(el("p", "tzfoot", "Each side is compared with the average fan. In the middle, both sides pull equally."));
   body.append(vb);
   if(ex) tzExtra(rep, body, kind);
+  body.append(tmCard(kind));
   const share = el("button", "go", "Share my taste report"); share.onclick = () => tsOpen(rep); body.append(share);
   body.append(el("p", "tzfoot", "Based on " + rep.n + " " + kind + " titles in your list (" + rep.scored + " rated), compared with the most popular titles on AniList."));
 }
@@ -170,7 +171,7 @@ async function tzGet(type){
   const entries = await collection(state.user, type.toUpperCase(), "status_in:[COMPLETED,CURRENT,REPEATING,PAUSED,DROPPED]", TZ_F);
   const ref = await tzRef(type), year = new Date().getFullYear(), rep = tzBuild(entries, ref, type, year);
   if(rep.ready){ try{ rep.extra = tiBuild(entries, rep, ref, type, year); }catch(_){ rep.extra = null; } }
-  tz.cache[type] = rep;
+  tz.cache[type] = rep; tz.entries[type] = entries;
   if(rep.ready){ const s = tzSum(); s[type] = { name: rep.arch.name, code: rep.code, type: rep.typeName }; LSset("wn_taste_sum", s); tzEntry(); }
   return rep;
 }

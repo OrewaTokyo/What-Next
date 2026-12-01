@@ -35,7 +35,7 @@
 - **Schedule** – when your anime air, in your own time zone.
 - **Notifications** – release reminders 3 hours and 30 minutes before an episode and when it airs, your AniList notifications (aired episodes, sequels added, likes) and alerts when a title on your list changes.
 - **Home screen widgets** – *Airing soon*, *Continue Watching* (with a tick to mark the next episode), *Updates*, *Daily streak* and *Today's pick*.
-- **Taste report** – your archetype, personality type and vibe, what your list says about how you rate and finish, and a picture of it you can share, copy or save.
+- **Taste report** – your archetype, personality type and vibe, what your list says about how you rate and finish, a picture of it you can share, copy or save, and **Compare with a friend**: type any AniList username to see how your taste lines up (a match percentage, themes you both love, titles you both rate high, and where you disagree).
 - **Profile and stats** – your AniList profile, statistics and favourites.
 - **AniList Triple Sync** (advanced) – copy a list to a second AniList account and to MyAnimeList, with optional Discord cards. Its keys are encrypted on the phone and the page can be locked with a PIN or your fingerprint.
 

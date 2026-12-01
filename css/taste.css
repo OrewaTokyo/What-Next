@@ -126,3 +126,12 @@
 .tzsopt{display:block;width:100%;padding:15px 4px;border:0;background:none;color:var(--ink);font:inherit;font-size:1.08rem;text-align:left;cursor:pointer}
 .tzsopt:focus-visible{outline:3px solid var(--sakura);outline-offset:-3px}
 .tzcancel{color:var(--muted);text-align:right}
+
+/* Compare with a friend */
+.tmrow{display:flex;gap:10px;align-items:stretch;margin-top:12px}
+.tmrow input{flex:1;min-width:0}
+.tmrow .go{flex:none;width:auto;padding:0 18px}
+.tmout{margin-top:6px}
+.tmtop{display:flex;align-items:center;gap:16px;margin:14px 0 4px}
+.tmpct{flex:none;font-size:2.4rem;line-height:1;letter-spacing:-.03em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tmlab{margin:0 0 2px;font-size:1.15rem}
