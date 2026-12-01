@@ -10,7 +10,7 @@ jobs:
   unpack:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Unpack into folders
         run: |
           test -f site.zip || { echo "site.zip was not found in the repo root"; exit 1; }
