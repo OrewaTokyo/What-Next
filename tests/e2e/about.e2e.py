@@ -29,7 +29,8 @@ def main(page, out):
     check("the header chip shows the version", t("#abChip") == "v2.1.1", t("#abChip"))
     # icons
     vis = lambda: page.evaluate("[...document.querySelectorAll('#abLinks [data-link]')].filter(b => !b.hidden).map(b => b.dataset.link)")
-    check("only the icons that have a link show (GitHub, by default)", vis() == ["github"], vis())
+    want = page.evaluate("['website','discord','x','facebook','reddit','github'].filter(k => /^https:\\/\\//.test((window.WN_CONFIG.links || {})[k] || ''))")
+    check("only the icons that have a link in config.js show", vis() == want, (vis(), want))
     page.click("#abLinks [data-link=github]"); check("the GitHub icon opens the repository", opened()[-1] == REPO, opened())
     page.evaluate("window.WN_CONFIG.links = { website: 'https://w.test', discord: 'https://d.test', x: 'https://x.test', facebook: 'https://f.test', reddit: 'https://r.test', github: '%s', bad: 'javascript:1' }; aboutShowLinks()" % REPO)
     check("all six icons show when their links are set", vis() == ["website", "discord", "x", "facebook", "reddit", "github"], vis())
