@@ -23,10 +23,13 @@ def main(page, out):
     check("five vibe sliders", page.locator("#tzBody .tzvibe").count() == 5)
     check("footer says how many titles it used", "titles in your list" in t("#tzBody"))
     # share
-    page.evaluate("window.__shared = null; navigator.share = async d => { window.__shared = d; }")
-    page.click('#tzBody .go:has-text("Share my taste report")'); page.wait_for_timeout(200)
+    page.evaluate("window.__shared = null; navigator.canShare = () => true; navigator.share = async d => { window.__shared = d; }")
+    page.click('#tzBody .go:has-text("Share my taste report")'); page.wait_for_selector("#tzShare:not([hidden])", timeout=15000)
+    check("sharing first shows the picture with Share, Copy and Save", page.locator("#tzShareImg").is_visible() and page.locator("#tzShareDo").is_visible() and page.locator("#tzCopyDo").is_visible() and page.locator("#tzSaveDo").is_visible())
+    page.click("#tzShareDo"); page.wait_for_function("window.__shared !== null", timeout=5000)
     shared = page.evaluate("window.__shared")
-    check("share sends the archetype, type and themes", shared and "The Portal Hopper" in shared["text"] and code in shared["text"] and "Isekai" in shared["text"], shared)
+    check("share sends the picture and the archetype, type and themes as text", shared and len(shared.get("files") or []) == 1 and "The Portal Hopper" in shared["text"] and code in shared["text"] and "Isekai" in shared["text"], shared)
+    check("the sheet closes after sharing", page.locator("#tzShare").is_hidden())
     # a tile opens the media page
     page.locator("#tzBody .tzt").first.click(); page.wait_for_selector("#media:not([hidden])"); check("tapping a cover opens the title", True)
     page.evaluate("closeMedia()"); page.wait_for_timeout(200)
