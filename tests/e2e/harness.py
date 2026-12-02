@@ -74,6 +74,7 @@ PICKREQ = []
 PROFREQ = []
 COLLREQ = []
 def _tags(names): return [{"name": n, "rank": 80, "isMediaSpoiler": False} for n in names]
+for _i, _t in ((0, "School"), (1, "Tragedy"), (2, "Isekai"), (3, "Isekai"), (4, "School")): SZ_ITEMS[_i]["genres"] = []; SZ_ITEMS[_i]["tags"] = _tags([_t])   # themes, so the seasonal chart can be ranked by taste
 def taste_entry(e):
     i = e["media"]["id"] - 1000
     tags = ["Isekai", "Reincarnation"] if i % 3 == 0 else ["Slice of Life", "Iyashikei"] if i % 3 == 1 else ["Tragedy", "Strategy"] if i % 9 == 2 else ["School"]
@@ -106,6 +107,29 @@ def pair_entries(user):   # the Pick for two list query: 14 finished titles that
     out.append({"status": "PLANNING", "score": 0, "progress": 0, "media": media(7301, "Isekai", adult=True)})
     out.append({"status": "PLANNING", "score": 0, "progress": 0, "media": media(7302, "Isekai", state="NOT_YET_RELEASED")})
     return out
+def reco_nodes():   # recommendations on a title's page: two good ones, one already on your list, one 18+, one downvoted
+    def n(i, rating, **o):
+        return {"rating": rating, "mediaRecommendation": {"id": i, "type": "ANIME", "format": "TV", "isAdult": o.get("adult", False), "title": {"romaji": "Reco Show %d" % i, "english": None, "native": ""},
+                "countryOfOrigin": "JP", "coverImage": {"large": "https://img.test/r%d.jpg" % i}, "averageScore": 75, "seasonYear": 2024, "episodes": 12, "chapters": None, "mediaListEntry": o.get("entry")}}
+    return [n(8001, 12), n(8002, 9, entry={"status": "COMPLETED"}), n(8003, 8, adult=True), n(8004, -4), n(8005, 3)]
+def bl_entries(t):   # the Backlog planner list query: plan titles (one airing with no total, one not out yet) and a few finished lately, for the pace
+    import datetime
+    def ago(n):
+        d = datetime.date.today() - datetime.timedelta(days=n); return {"year": d.year, "month": d.month, "day": d.day}
+    none = {"year": None, "month": None, "day": None}
+    def media(i, **o):
+        base = {"id": i, "isAdult": False, "format": "TV" if t == "ANIME" else "MANGA", "status": "FINISHED", "episodes": None, "duration": None, "chapters": None,
+                "title": {"romaji": "Plan Romaji %d" % i, "english": "Plan Title %d" % i, "native": ""}, "coverImage": {"large": "https://img.test/b%d.jpg" % i}}
+        base.update(o); return base
+    if t == "ANIME":
+        return [{"status": "PLANNING", "priority": 5, "completedAt": none, "media": media(6001, episodes=12, duration=24)},
+                {"status": "PLANNING", "priority": 0, "completedAt": none, "media": media(6002, episodes=24, duration=20)},
+                {"status": "PLANNING", "priority": 0, "completedAt": none, "media": media(6003, status="RELEASING")},
+                {"status": "PLANNING", "priority": 0, "completedAt": none, "media": media(6004, status="NOT_YET_RELEASED", episodes=12, duration=24)}] + \
+               [{"status": "COMPLETED", "priority": 0, "completedAt": ago(10 * k), "media": media(6100 + k, episodes=12, duration=24)} for k in (1, 2, 3)]
+    return [{"status": "PLANNING", "priority": 3, "completedAt": none, "media": media(7001, chapters=60)},
+            {"status": "PLANNING", "priority": 0, "completedAt": none, "media": media(7002, status="RELEASING")},
+            {"status": "COMPLETED", "priority": 0, "completedAt": ago(20), "media": media(7100, chapters=30)}]
 def taste_ref(k):
     names = []
     if k % 25 == 0: names.append("Isekai")            # 4%
@@ -258,6 +282,8 @@ def handle(route, request):
             return ok({"MediaListCollection": {"hasNextChunk": False, "lists": [{"entries": [e for e in TS["src"][t]]}]}})
         if "MediaListCollection" in q and "duration" in q and "siteUrl" in q and "tags{name" in q:   # the Pick for two list query
             return ok({"MediaListCollection": {"hasNextChunk": False, "lists": [{"entries": pair_entries(v.get("u") or "Tester")}]}})
+        if "MediaListCollection" in q and "priority completedAt{year month day}" in q and "duration" in q:   # the Backlog planner list query
+            return ok({"MediaListCollection": {"hasNextChunk": False, "lists": [{"entries": bl_entries(v.get("t", "ANIME"))}]}})
         if "MediaListCollection" in q and "completedAt{year month day}" in q and "duration" in q:   # the Year in Review list query
             return ok({"MediaListCollection": {"hasNextChunk": False, "lists": [{"entries": yir_entries(v.get("t", "ANIME"))}]}})
         if "MediaListCollection" in q and "tags{name" in q:   # the taste report's list query
@@ -478,7 +504,7 @@ def handle(route, request):
             e = next((x for t in DATA.values() for x in t if x["mediaId"] == v["id"]), None)
             if e is None: base = DATA["ANIME"][0]; e = {**base, "mediaId": v["id"], "media": {**base["media"], "id": v["id"], "title": {"romaji": "Other title %d" % v["id"], "english": None}}}
             m = e["media"]
-            return ok({"Media": {**m, "idMal": 1, "synonyms": [], "bannerImage": None, "coverImage": {**m["coverImage"], "color": "#fff"}, "description": "A test show.", "volumes": None, "season": "FALL", "seasonYear": 2026, "endDate": {"year": None, "month": None, "day": None}, "source": "MANGA", "favourites": 5, "isFavourite": False, "rankings": [], "tags": [], "studios": {"edges": [{"isMain": True, "node": {"id": 77, "name": "Studio One", "isAnimationStudio": True}}, {"isMain": False, "node": {"id": 88, "name": "Producer One", "isAnimationStudio": False}}]}, "meanScore": 61, "nextAiringEpisode": None, "trailer": None, "externalLinks": [], "characters": {"edges": [{"role": "MAIN", "node": {"id": 501, "siteUrl": "https://anilist.co/character/501", "name": {"full": "Hero One"}, "image": {"medium": "https://img.test/c3.jpg"}}}]}, "staff": {"edges": [{"role": "Director", "node": {"id": 601, "siteUrl": "https://anilist.co/staff/601", "name": {"full": "Director One"}, "image": {"medium": "https://img.test/c4.jpg"}}}]}, "relations": {"edges": [{"relationType": "SEQUEL", "node": {"id": 5002, "type": "ANIME", "format": "TV", "title": {"romaji": "Sequel Show", "english": None}, "coverImage": {"large": "https://img.test/c2.jpg"}}}]}, "recommendations": {"nodes": []}, "mediaListEntry": {"id": e["entryId"], "status": e["status"], "progress": e["progress"], "score": e["score"], "repeat": e["repeat"], "notes": e["notes"], "private": e["private"], "priority": e["priority"], "startedAt": e["startedAt"], "completedAt": e["completedAt"], "customLists": e["customLists"]}}})
+            return ok({"Media": {**m, "idMal": 1, "synonyms": [], "bannerImage": None, "coverImage": {**m["coverImage"], "color": "#fff"}, "description": "A test show.", "volumes": None, "season": "FALL", "seasonYear": 2026, "endDate": {"year": None, "month": None, "day": None}, "source": "MANGA", "favourites": 5, "isFavourite": False, "rankings": [], "tags": [], "studios": {"edges": [{"isMain": True, "node": {"id": 77, "name": "Studio One", "isAnimationStudio": True}}, {"isMain": False, "node": {"id": 88, "name": "Producer One", "isAnimationStudio": False}}]}, "meanScore": 61, "nextAiringEpisode": None, "trailer": None, "externalLinks": [], "characters": {"edges": [{"role": "MAIN", "node": {"id": 501, "siteUrl": "https://anilist.co/character/501", "name": {"full": "Hero One"}, "image": {"medium": "https://img.test/c3.jpg"}}}]}, "staff": {"edges": [{"role": "Director", "node": {"id": 601, "siteUrl": "https://anilist.co/staff/601", "name": {"full": "Director One"}, "image": {"medium": "https://img.test/c4.jpg"}}}]}, "relations": {"edges": [{"relationType": "SEQUEL", "node": {"id": 5002, "type": "ANIME", "format": "TV", "title": {"romaji": "Sequel Show", "english": None}, "coverImage": {"large": "https://img.test/c2.jpg"}}}]}, "recommendations": {"nodes": reco_nodes()}, "mediaListEntry": {"id": e["entryId"], "status": e["status"], "progress": e["progress"], "score": e["score"], "repeat": e["repeat"], "notes": e["notes"], "private": e["private"], "priority": e["priority"], "startedAt": e["startedAt"], "completedAt": e["completedAt"], "customLists": e["customLists"]}}})
         return ok({})
     if "img.test" in url:
         if NET["off"]: return route.abort("internetdisconnected")
