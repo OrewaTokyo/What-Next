@@ -1,0 +1,15 @@
+/* css/yir.css: Year in Review (Profile > Your year in review) */
+.yirhero{text-align:left}
+.yiryear{font-size:3.4rem;font-weight:900;line-height:1;letter-spacing:-.03em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.yirbar{display:flex;align-items:center;gap:10px;margin-top:10px}
+.yirn{flex:none;width:34%;font-weight:600;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yirtrack{flex:1;height:10px;border-radius:99px;background:var(--line,rgba(255,255,255,.12));overflow:hidden}
+.yirtrack b{display:block;height:100%;border-radius:99px;background:var(--grad)}
+.yirp{flex:none;width:2.6em;text-align:right;font-weight:700;font-size:.85rem}
+.yirmonths{display:flex;align-items:flex-end;gap:4px;margin-top:12px}
+.yirmcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.yirbox{display:flex;align-items:flex-end;width:100%;height:100px}
+.yirmcol i{display:block;width:100%;border-radius:6px;background:var(--line,rgba(255,255,255,.18))}
+.yirmcol.top i{background:var(--grad)}
+.yirmcol em{font-style:normal;font-size:.7rem;color:var(--mute,inherit);min-height:1em}
+.yirmcol span{font-size:.72rem;opacity:.7}

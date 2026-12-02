@@ -21,7 +21,7 @@ function tmErrText(err, name){
 
 // Each person's taste as a "how much more (or less) than the average fan" number for every theme worth counting.
 function tmProfile(entries, ref){
-  const rows = entries.filter(e => e.status !== "PLANNING" && e.media), media = rows.map(e => e.media);
+  const rows = (entries || []).filter(e => e && e.status !== "PLANNING" && e.media), media = rows.map(e => e.media);
   const uc = tzCount(media, tzTags), rc = tzCount(ref, tzTags), un = media.length, rn = ref.length, themes = new Map();
   for(const t of new Set([...uc.keys(), ...rc.keys()])){
     const n = uc.get(t) || 0, refShare = (rc.get(t) || 0) / Math.max(1, rn);

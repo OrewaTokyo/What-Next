@@ -22,7 +22,7 @@ async function nfChannel(LN){
 }
 async function nfClear(LN){
   try{
-    const p = await LN.getPending(), list = ((p && p.notifications) || []).map(n => ({ id: n.id }));
+    const p = await LN.getPending(), list = ((p && p.notifications) || []).filter(n => n.id !== SD_ID).map(n => ({ id: n.id }));   // the Triple Sync reminder is managed by sync-due.js
     if(list.length) await LN.cancel({ notifications: list });
   }catch(_){}
 }

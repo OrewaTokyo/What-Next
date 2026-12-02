@@ -36,6 +36,10 @@
 - **Notifications** – release reminders 3 hours and 30 minutes before an episode and when it airs, your AniList notifications (aired episodes, sequels added, likes) and alerts when a title on your list changes.
 - **Home screen widgets** – *Airing soon*, *Continue Watching* (with a tick to mark the next episode), *Updates*, *Daily streak* and *Today's pick*.
 - **Taste report** – your archetype, personality type and vibe, what your list says about how you rate and finish, a picture of it you can share, copy or save, and **Compare with a friend**: type any AniList username to see how your taste lines up (a match percentage, themes you both love, titles you both rate high, and where you disagree).
+- **Year in review** – on your Profile: how many titles you finished in the year, about how many hours of anime and how many manga chapters, your top genres, the busiest month, your best-rated titles, and a picture of it all to share, copy or save.
+- **Pick for two** – on Pick: type a friend's AniList username and it picks something you could watch or read together from both plan-to-watch lists and both tastes, with an Another one button. 18+ titles are never suggested.
+- **Backup and restore** – in Settings: your look, list settings, widgets, PIN lock and Triple Sync setup in one piece of text locked with a passphrase (AES-GCM). Copy it or share it as a file, and restore it on this or a new phone.
+- **Sync reminder** – with Triple Sync's automatic sync on, the Android app can remind you when a sync is due. A sync still only runs while the app is open, so the reminder brings you back and opening the app starts it.
 - **Profile and stats** – your AniList profile, statistics and favourites.
 - **AniList Triple Sync** (advanced) – copy a list to a second AniList account and to MyAnimeList, with optional Discord cards. Its keys are encrypted on the phone and the page can be locked with a PIN or your fingerprint.
 

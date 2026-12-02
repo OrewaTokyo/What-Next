@@ -4,7 +4,7 @@
 const TS_KEY = "wn_ts", TS_AL_PIN = "https://anilist.co/api/v2/oauth/pin";
 const TS_KINDS = { anime: { type: "ANIME", label: "Anime", mal: "anime" }, manga: { type: "MANGA", label: "Manga", mal: "manga" } };
 // One place for the defaults, so the screen and the engine always agree.
-const TS_DEF = { sendAl: true, sendMal: true, add: true, protect: true, remove: false, skipAdultMal: false, auto: false, autoHours: 3, dcOn: true, dcQuiet: true, dcTitles: false, dcThemes: true, dcAdaptive: true, dcUrl: "", dcAnime: "", dcManga: "", dcLists: TS_DC_LISTS, source: "" };
+const TS_DEF = { sendAl: true, sendMal: true, add: true, protect: true, remove: false, skipAdultMal: false, auto: false, autoHours: 3, dueRemind: true, dcOn: true, dcQuiet: true, dcTitles: false, dcThemes: true, dcAdaptive: true, dcUrl: "", dcAnime: "", dcManga: "", dcLists: TS_DC_LISTS, source: "" };
 // What to read from the source. The extra fields (custom lists, cover, totals, tags) are only asked for when a Discord card webhook needs them.
 const tsFields = dc => "mediaId status progress progressVolumes repeat private notes score(format:POINT_100) startedAt{year month day} completedAt{year month day} updatedAt" + (dc ? " customLists(asArray:true)" : "")
   + " media{id idMal isAdult title{romaji english}" + (dc ? " format genres tags{name} episodes chapters coverImage{extraLarge color}" : "") + "}";
@@ -369,7 +369,7 @@ async function tsRun(k, modeForFirst, opts = {}){
       }
     }
   }catch(e){ tsLog("Sync stopped: " + e.message); }
-  finally{ tsSetBusy(false); await tsWake(false); tsRenderStatus(); }
+  finally{ tsSetBusy(false); await tsWake(false); tsRenderStatus(); if(typeof sdSoon === "function") sdSoon(); }   // the next reminder counts from this run
   return ran;
 }
 async function tsSeq(kinds, mode, opts = {}){
@@ -500,7 +500,7 @@ function tsFill(){
   $("#tsMalId").value = mal.clientId || ""; $("#tsMalSecret").value = mal.clientSecret || ""; $("#tsMalRedirect").value = mal.redirect || "http://localhost";
   { const sel = $("#tsDcPreview"); if(sel.options.length < 2) for(const id of Object.keys(TS_THEMES)){ const o = document.createElement("option"); o.value = id; o.textContent = TS_THEMES[id].label || id; sel.append(o); } }   // one entry per theme
   $("#tsDcUrl").value = c.dcUrl || ""; $("#tsDcAnime").value = c.dcAnime || ""; $("#tsDcManga").value = c.dcManga || ""; $("#tsDcLists").value = c.dcLists; $("#tsDcOn").checked = !!c.dcOn; $("#tsDcQuiet").checked = !!c.dcQuiet; $("#tsDcTitles").checked = !!c.dcTitles; $("#tsDcThemes").checked = c.dcThemes !== false; $("#tsDcAdaptive").checked = c.dcAdaptive !== false;
-  for(const [id, key] of [["#tsSendAl", "sendAl"], ["#tsSendMal", "sendMal"], ["#tsAdd", "add"], ["#tsProtect", "protect"], ["#tsRemove", "remove"], ["#tsSkipAdultMal", "skipAdultMal"], ["#tsAuto", "auto"]]) $(id).checked = !!c[key];
+  for(const [id, key] of [["#tsSendAl", "sendAl"], ["#tsSendMal", "sendMal"], ["#tsAdd", "add"], ["#tsProtect", "protect"], ["#tsRemove", "remove"], ["#tsSkipAdultMal", "skipAdultMal"], ["#tsAuto", "auto"], ["#tsDue", "dueRemind"]]) $(id).checked = !!c[key];
   $("#tsAutoHours").value = String(c.autoHours);
   tsSecretUi(c);
 }
@@ -517,7 +517,7 @@ function tsSaveForm(){
   }
   c.dcLists = $("#tsDcLists").value.trim();
   c.dcOn = $("#tsDcOn").checked; c.dcQuiet = $("#tsDcQuiet").checked; c.dcTitles = $("#tsDcTitles").checked; c.dcThemes = $("#tsDcThemes").checked; c.dcAdaptive = $("#tsDcAdaptive").checked;
-  for(const [id, key] of [["#tsSendAl", "sendAl"], ["#tsSendMal", "sendMal"], ["#tsAdd", "add"], ["#tsProtect", "protect"], ["#tsRemove", "remove"], ["#tsSkipAdultMal", "skipAdultMal"], ["#tsAuto", "auto"]]) c[key] = $(id).checked;
+  for(const [id, key] of [["#tsSendAl", "sendAl"], ["#tsSendMal", "sendMal"], ["#tsAdd", "add"], ["#tsProtect", "protect"], ["#tsRemove", "remove"], ["#tsSkipAdultMal", "skipAdultMal"], ["#tsAuto", "auto"], ["#tsDue", "dueRemind"]]) c[key] = $(id).checked;
   c.autoHours = Number($("#tsAutoHours").value) || 3;
   tsWrite(c);
   if(vault.secure){   // what was typed is saved in the vault: clear it from the form
@@ -526,7 +526,7 @@ function tsSaveForm(){
   }
 }
 function tsSetBusy(on){ tsBusy = on; for(const id of ["#syncNow", "#syncNowManga", "#syncBoth", "#syncPreview"]) $(id).disabled = on; $("#syncStop").hidden = !on; }
-document.querySelectorAll("#setSync input:not(.tscode), #setSync select").forEach(x => x.addEventListener("change", () => { tsSaveForm(); tsRenderStatus(); }));
+document.querySelectorAll("#setSync input:not(.tscode), #setSync select").forEach(x => x.addEventListener("change", () => { tsSaveForm(); tsRenderStatus(); if(typeof sdSoon === "function") sdSoon(); }));
 
 // ----- connecting the two accounts -----
 function tsOpenUrl(u){ const B = isNative && nativePlugin("Browser"); if(B) B.open({ url: u }); else window.open(u, "_blank", "noopener"); }

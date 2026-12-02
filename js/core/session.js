@@ -30,6 +30,7 @@ function wipeAccountStorage(){
   try{ ACCOUNT_KEYS.forEach(k => localStorage.removeItem(k)); }catch(_){}
   if(typeof vaultWipe === "function") vaultWipe();
   if(typeof pmForget === "function") pmForget();
+  if(typeof sdSoon === "function") sdSoon(500);   // no account, no sync reminder
   if(typeof wgForget === "function") wgForget();   // the widgets on the home screen are emptied too   // the encrypted Triple Sync keys go with the account
   try{ if(typeof lyBg !== "undefined" && lyBg){ lyBg = ""; applyListBg(); } }catch(_){}   // the list background picture belongs to the account too
   cacheClear(); legacyCleanup(); wipeMemory();

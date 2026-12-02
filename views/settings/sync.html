@@ -121,6 +121,8 @@
     <select id="tsAutoHours" aria-label="Hours between automatic syncs">
       <option value="1">1 hour</option><option value="3">3 hours</option><option value="6">6 hours</option><option value="12">12 hours</option><option value="24">24 hours</option>
     </select>
+    <label class="chk"><input type="checkbox" id="tsDue"> Remind me with a phone notification when a sync is due</label>
+    <p class="sub" style="margin:0 0 8px">A sync can only run while the app is open. The reminder brings you back at a sensible hour (never at night), and opening the app starts the sync by itself.</p>
     <button class="go" id="tsSave">Save settings</button>
     <button class="go alt" id="tsReset">Reset sync memory</button>
     <p class="sub" style="margin-top:12px">Your client IDs, client secrets, login tokens and webhook links are stored only on this device (encrypted in the Android app, see Security above). Resetting memory makes the next sync ask how to start again. A long sync only runs while the app is open, so the screen is kept awake during it.</p>

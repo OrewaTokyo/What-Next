@@ -37,6 +37,7 @@ legacyCleanup();
     syncAniOptions();
     flushPending();
     setTimeout(maybeAutoSync, 3000);
+    sdSoon(8000);   // the phone reminder for the next Triple Sync
     nfStarted();
   }catch(err){
     let cn = ""; try{ cn = localStorage.getItem("wn_name") || ""; state.uid = Number(localStorage.getItem("wn_uid")) || 0; }catch(_){}

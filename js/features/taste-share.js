@@ -1,7 +1,7 @@
 /* js/features/taste-share.js: turns the taste report into a picture (layout in taste-card.js) and lets you share, copy or save it.
    On the phone the native WnImage add-on does the sharing, copying and saving. Without it, the web view's own share, clipboard and download are tried. */
 const TS_FONT = '"Roboto","Inter","Segoe UI",system-ui,sans-serif';
-const ts = { blob: null, url: "", busy: false, who: null, rep: null };
+const ts = { blob: null, url: "", busy: false, who: null, text: "", title: "My taste report", name: "what-next-taste" };   // text, title and name belong to whichever picture is open (taste report, year in review ...)
 
 // A cover is loaded so that it can be drawn without "tainting" the canvas. If AniList's picture server refuses that, the phone's own HTTP client fetches it as data.
 function tsLoadImg(url){
@@ -57,17 +57,19 @@ function tsPaint(plan, imgs, acc, acc2){
   }
   return c;
 }
-async function tsMake(rep){
+// Draws any picture plan: build(opt, who) returns the plan (see taste-card.js for the commands).
+async function tsMakeWith(build){
   const g0 = document.createElement("canvas").getContext("2d");
   const measure = (s, size, w) => { g0.font = w + " " + size + "px " + TS_FONT; return g0.measureText(s).width; };
   const css = getComputedStyle(document.documentElement).getPropertyValue("--sakura").trim(), acc = /^#[0-9a-f]{6}$/i.test(css) ? css : "#8B7CFF", acc2 = "#4FD1C5";
-  const who = await tsWho(), plan = tcPlan(rep, who, { measure, acc }), imgs = new Map();
+  const who = await tsWho(), plan = build({ measure, acc }, who), imgs = new Map();
   await Promise.all(plan.urls.map(async u => { imgs.set(u, await tsLoadImg(u)); }));
   const canvas = tsPaint(plan, imgs, acc, acc2);
   const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
   if(!blob) throw new Error("The picture could not be made.");
   return blob;
 }
+const tsMake = rep => tsMakeWith((opt, who) => tcPlan(rep, who, opt));
 const tsB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
 async function tsNative(method, args){
   const P = isNative ? nativePlugin("WnImage") : null;
@@ -77,27 +79,34 @@ async function tsNative(method, args){
 
 // ---------- the sheet: Share image / Copy image / Save image ----------
 function tsClose(){ $("#tzShare").hidden = true; }
-async function tsOpen(rep){
+// Any picture: make() gives the PNG blob, text is what goes with it (and is shared alone when the picture can't be made).
+async function tsOpenPic(make, text, title, name){
   if(ts.busy) return;
   ts.busy = true; toast("Making your picture…", 4000);
   try{
-    const blob = await tsMake(rep);
+    const blob = await make();
     if(ts.url) URL.revokeObjectURL(ts.url);
-    ts.blob = blob; ts.url = URL.createObjectURL(blob); ts.rep = rep;
-    $("#tzShareImg").src = ts.url; $("#tzShare").hidden = false; $("#tzShareDo").focus();
+    ts.blob = blob; ts.url = URL.createObjectURL(blob); ts.text = text; ts.title = title; ts.name = name;
+    $("#tzShareT").textContent = title; $("#tzShareImg").src = ts.url; $("#tzShare").hidden = false; $("#tzShareDo").focus();
   }catch(_){
-    toast("Couldn't make the picture, so your report is shared as text.");
-    tzShareAsText(rep);
+    toast("Couldn't make the picture, so it is shared as text.");
+    tsTextShare(text, title);
   }finally{ ts.busy = false; }
 }
+const tsOpen = rep => tsOpenPic(() => tsMake(rep), tzShareText(rep), "My taste report", "what-next-taste");
+// The text version, used when the picture cannot be made or shared.
+async function tsTextShare(text, title){
+  try{ if(navigator.share){ await navigator.share({ title, text }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
+  try{ await navigator.clipboard.writeText(text); toast("Copied"); }catch(_){ toast("Couldn't share from here"); }
+}
 async function tsShare(){
-  tsClose(); const text = tzShareText(ts.rep);
-  if(await tsNative("share", { data: await tsB64(ts.blob), title: "My taste report", text })) return;
+  tsClose(); const text = ts.text;
+  if(await tsNative("share", { data: await tsB64(ts.blob), title: ts.title, text })) return;
   try{
-    const file = new File([ts.blob], "what-next-taste.png", { type: "image/png" });
+    const file = new File([ts.blob], ts.name + ".png", { type: "image/png" });
     if(navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], text }); return; }
   }catch(e){ if(e && e.name === "AbortError") return; }
-  toast("This phone can't share the picture from here. Use Save image, or the text is shared instead."); tzShareAsText(ts.rep);
+  toast("This phone can't share the picture from here. Use Save image, or the text is shared instead."); tsTextShare(ts.text, ts.title);
 }
 async function tsCopy(){
   tsClose();
@@ -106,9 +115,9 @@ async function tsCopy(){
 }
 async function tsSave(){
   tsClose();
-  if(await tsNative("save", { data: await tsB64(ts.blob), name: "what-next-taste" })){ toast("Saved to Pictures > What Next"); return; }
+  if(await tsNative("save", { data: await tsB64(ts.blob), name: ts.name })){ toast("Saved to Pictures > What Next"); return; }
   if(isNative){ toast("Saving needs the full build of the app. Use Share image, then save from the share menu."); return; }
-  const a = document.createElement("a"); a.href = ts.url; a.download = "what-next-taste.png"; document.body.append(a); a.click(); a.remove(); toast("Saved");
+  const a = document.createElement("a"); a.href = ts.url; a.download = ts.name + ".png"; document.body.append(a); a.click(); a.remove(); toast("Saved");
 }
 $("#tzShareDo").onclick = tsShare; $("#tzCopyDo").onclick = tsCopy; $("#tzSaveDo").onclick = tsSave; $("#tzShareX").onclick = tsClose;
 $("#tzShare").addEventListener("click", ev => { if(ev.target === $("#tzShare")) tsClose(); });

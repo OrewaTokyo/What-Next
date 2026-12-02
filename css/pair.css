@@ -1,0 +1,8 @@
+/* css/pair.css: Pick for two (Pick > Pick for two). The name row reuses .tmrow from taste.css. */
+#pair .tmrow{margin:6px 0 10px}
+.pairhero{display:flex;gap:16px;align-items:center;text-align:left}
+.pairhero .tzt{flex:none;width:112px}
+.pairside{flex:1;min-width:0}
+.pairside h3{margin:0 0 8px;overflow-wrap:anywhere}
+.pairwhy{display:flex;flex-wrap:wrap;gap:6px}
+.pairhero .tzname{display:none}   /* the title is already written beside the cover */

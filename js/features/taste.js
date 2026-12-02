@@ -158,12 +158,6 @@ function tzExtra(rep, body, kind){
 }
 
 // The text version, used when the picture cannot be made or shared.
-async function tzShareAsText(rep){
-  const text = tzShareText(rep);
-  try{ if(navigator.share){ await navigator.share({ title: "My taste report", text }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
-  try{ await navigator.clipboard.writeText(text); toast("Copied your taste report"); }catch(_){ toast("Couldn't share from here"); }
-}
-
 // The report for one kind: kept for the session, otherwise worked out from your list. Also used by the "For my taste" pick.
 async function tzGet(type){
   if(tz.cache[type]) return tz.cache[type];
