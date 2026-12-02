@@ -78,6 +78,34 @@ def taste_entry(e):
     i = e["media"]["id"] - 1000
     tags = ["Isekai", "Reincarnation"] if i % 3 == 0 else ["Slice of Life", "Iyashikei"] if i % 3 == 1 else ["Tragedy", "Strategy"] if i % 9 == 2 else ["School"]
     return {**e, "media": {**e["media"], "tags": _tags(tags), "popularity": 2000 + (i * 700) % 40000, "genres": ["Fantasy", "Comedy"] if i % 3 == 0 else ["Slice of Life", "Romance"] if i % 3 == 1 else ["Drama"]}}
+def yir_year():   # the year Year in Review opens on: this year, or last year during January
+    import datetime
+    n = datetime.date.today(); return n.year - 1 if n.month == 1 else n.year
+def yir_entries(t):   # the Year in Review list query: finished titles spread over the year, a few from the year before, one still being watched
+    y = yir_year(); out = []
+    for i in range(1, 31 if t == "ANIME" else 7):
+        year = y if i <= (24 if t == "ANIME" else 5) else y - 1
+        out.append({"status": "COMPLETED", "score": 50 + (i * 7) % 50, "progress": 12 if t == "ANIME" else 40, "startedAt": {"year": year, "month": 1, "day": 1},
+                    "completedAt": {"year": year, "month": 1 + (i % 12), "day": 1 + (i % 27)},
+                    "media": {"id": (2000 if t == "ANIME" else 3000) + i, "isAdult": False, "format": "TV" if t == "ANIME" else "MANGA", "episodes": 12 if t == "ANIME" else None, "duration": 24 if t == "ANIME" else None,
+                              "chapters": 40 if t == "MANGA" else None, "genres": ["Fantasy", "Comedy"] if i % 2 else ["Drama"], "averageScore": 70,
+                              "title": {"romaji": "Year Romaji %d" % i, "english": "Year Title %d" % i, "native": ""}, "coverImage": {"large": "https://img.test/y%d.jpg" % i},
+                              "studios": {"nodes": [{"name": "Studio A" if i % 3 else "Studio B"}]}}})
+    out.append({"status": "CURRENT", "score": 0, "progress": 3, "startedAt": {"year": y, "month": 2, "day": 2}, "completedAt": {"year": None, "month": None, "day": None},
+                "media": {"id": 2999, "isAdult": False, "format": "TV", "episodes": 12, "duration": 24, "chapters": None, "genres": ["Action"], "averageScore": 60, "title": {"romaji": "Now Watching", "english": "Now Watching", "native": ""}, "coverImage": {"large": "https://img.test/y0.jpg"}, "studios": {"nodes": []}}})
+    return out
+def pair_entries(user):   # the Pick for two list query: 14 finished titles that decide the taste, and plan-to-watch titles on both lists, only yours, only the friend's
+    me = user == "Tester"; out = []
+    def media(i, theme, **o):
+        return {"id": i, "isAdult": o.get("adult", False), "siteUrl": "https://anilist.co/anime/%d" % i, "format": "TV", "status": o.get("state", "FINISHED"), "episodes": 12, "duration": 24, "chapters": None,
+                "title": {"romaji": "Pair Romaji %d" % i, "english": "Pair Title %d" % i, "native": ""}, "coverImage": {"large": "https://img.test/p%d.jpg" % i}, "genres": ["Fantasy"],
+                "tags": _tags([theme]), "averageScore": 70 + i % 10, "popularity": 1000 + i, "startDate": {"year": 2020}}
+    for i in range(1, 15): out.append({"status": "COMPLETED", "score": 80, "progress": 12, "media": media((100 if me else 200) + i, "Isekai")})
+    for i, theme in ((7001, "Isekai"), (7002, "School"), (7003, "Isekai")): out.append({"status": "PLANNING", "score": 0, "progress": 0, "media": media(i, theme)})
+    for i, theme in (((7101, "Isekai"), (7102, "School")) if me else ((7201, "Isekai"), (7202, "Isekai"))): out.append({"status": "PLANNING", "score": 0, "progress": 0, "media": media(i, theme)})
+    out.append({"status": "PLANNING", "score": 0, "progress": 0, "media": media(7301, "Isekai", adult=True)})
+    out.append({"status": "PLANNING", "score": 0, "progress": 0, "media": media(7302, "Isekai", state="NOT_YET_RELEASED")})
+    return out
 def taste_ref(k):
     names = []
     if k % 25 == 0: names.append("Isekai")            # 4%
@@ -228,6 +256,10 @@ def handle(route, request):
             TS.setdefault("src_queries", []).append(q)
             if TS["src_404"]: return ts_json(route, {"errors": [{"message": "User not found", "status": 404}], "data": {"MediaListCollection": None}}, 404)
             return ok({"MediaListCollection": {"hasNextChunk": False, "lists": [{"entries": [e for e in TS["src"][t]]}]}})
+        if "MediaListCollection" in q and "duration" in q and "siteUrl" in q and "tags{name" in q:   # the Pick for two list query
+            return ok({"MediaListCollection": {"hasNextChunk": False, "lists": [{"entries": pair_entries(v.get("u") or "Tester")}]}})
+        if "MediaListCollection" in q and "completedAt{year month day}" in q and "duration" in q:   # the Year in Review list query
+            return ok({"MediaListCollection": {"hasNextChunk": False, "lists": [{"entries": yir_entries(v.get("t", "ANIME"))}]}})
         if "MediaListCollection" in q and "tags{name" in q:   # the taste report's list query
             t = v.get("t", "ANIME"); TASTEREQ.append(("list", t))
             es = [e for e in DATA[t] if e["status"] in ("COMPLETED", "CURRENT", "REPEATING", "PAUSED", "DROPPED")]

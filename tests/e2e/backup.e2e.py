@@ -1,0 +1,38 @@
+# Backup and restore: the Settings row, a short passphrase, copying a backup, a wrong passphrase, and a real restore that survives a reload.
+import harness
+from harness import *
+R = []
+def check(n, c, d=""): R.append(bool(c)); print(("PASS " if c else "FAIL ") + n + ((" :: " + str(d)) if d and not c else ""))
+def main(page, out):
+    t = lambda sel: page.inner_text(sel)
+    page.evaluate("localStorage.setItem('wn_goal', '5'); localStorage.setItem('wn_blur', '1'); true")
+    page.click('#tabs [data-v="profile"]')
+    page.evaluate("showTab('settings')"); page.wait_for_selector('#settings [data-go="set-backup"]', state="visible", timeout=8000)
+    check("Settings has a Backup and restore row", "Backup and restore" in t('#settings [data-go="set-backup"]'))
+    page.click('#settings [data-go="set-backup"]'); page.wait_for_selector("#setBackup", state="visible")
+    page.evaluate("window.__clip = null; navigator.clipboard.writeText = async s => { window.__clip = s; }; true")
+    page.fill("#bkPass", "abc"); page.click("#bkCopy")
+    check("a short passphrase is refused with a reason", "at least 6" in t("#bkMsg"), t("#bkMsg"))
+    check("nothing was copied", page.evaluate("window.__clip") is None)
+    page.fill("#bkPass", "correct horse"); page.click("#bkCopy"); page.wait_for_function("window.__clip !== null", timeout=15000)
+    text = page.evaluate("window.__clip")
+    check("a backup was copied and says so", text.startswith("WNBK1:") and "Backup copied" in t("#bkMsg"), t("#bkMsg"))
+    check("the login token is not in the backup text", "wn_token" not in text and len(text) > 200)
+    page.evaluate("localStorage.setItem('wn_goal', '9'); localStorage.removeItem('wn_blur'); true")
+    page.fill("#bkText", text); page.fill("#bkPass2", "wrong one!"); page.click("#bkOpen")
+    page.wait_for_function("document.querySelector('#bkMsg2').textContent.length > 5 && document.querySelector('#bkMsg2').textContent !== 'Opening the backup…'", timeout=15000)
+    check("a wrong passphrase is refused", "Wrong passphrase" in t("#bkMsg2") and page.locator("#bkFound .bkfound").count() == 0, t("#bkMsg2"))
+    page.fill("#bkPass2", "correct horse"); page.click("#bkOpen"); page.wait_for_selector("#bkFound .bkfound", timeout=15000)
+    check("the right passphrase shows what is inside", "saved settings" in t("#bkFound") and "Tester" in t("#bkFound"), t("#bkFound"))
+    check("nothing is restored before the button is pressed", page.evaluate("localStorage.getItem('wn_goal')") == "9")
+    page.click('#bkFound .go:has-text("Restore these settings")')
+    page.wait_for_function("localStorage.getItem('wn_goal') === '5'", timeout=8000)
+    page.wait_for_load_state("load")
+    page.wait_for_timeout(2500)
+    check("the settings are back after the restore (and the reload)", page.evaluate("localStorage.getItem('wn_goal')") == "5" and page.evaluate("localStorage.getItem('wn_blur')") == "1")
+    check("still signed in after the restore", page.evaluate("!!localStorage.getItem('wn_token')"))
+out = run(main)
+real = [c for c in out["console"] if "Failed to load resource" not in c[1]]
+check("no console errors", not real and not out["errors"], (real[:2], out["errors"][:2]))
+print("%d checks, %d failed" % (len(R), R.count(False)))
+import sys; sys.exit(1 if False in R else 0)
