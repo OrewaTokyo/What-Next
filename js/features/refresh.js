@@ -7,7 +7,7 @@ const PTR_ACTIONS = {
   "#pickWrap": async () => { if(!state.user) return; trendAt = 0; tz.cache = {}; pt.pools.clear(); await Promise.all([loadList(state.user), loadTrending()]); },
   "#lists": () => refreshList(curType),
   "#discover": async () => { $("#dlist").replaceChildren(); discoverOpen(); },
-  "#seasonal": async () => { sz.cache.clear(); cacheDelPrefix("card", "season_"); await szLoad(); },
+  "#seasonal": async () => { sz.cache.clear(); cacheDelPrefix("card", "season"); await szLoad(); },
   "#calendar": async () => { czForget(); await czLoad(); },
   "#schedule": async () => { renderSchedule(); },
   "#profile": async () => { await profRefresh(); },

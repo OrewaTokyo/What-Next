@@ -105,3 +105,4 @@
 .czyear b{font-size:1.3rem}
 .czmonths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .czmonths .chip{min-width:0;padding:12px 0}
+.szfit{font-weight:700;color:var(--sakura)}

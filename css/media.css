@@ -91,3 +91,4 @@ button.person{background:none;border:0;font:inherit;padding:0;cursor:pointer}
 .stat4 span{font-size:.75rem;color:var(--muted)}
 .favbtn{flex:1.6;margin-left:12px;padding:14px 8px;border-radius:16px;border:0;background:var(--grad);color:var(--sakura-ink);font:inherit;font-weight:800;cursor:pointer}
 .favbtn.on{background:none;border:2px solid var(--sakura);color:var(--ink)}
+.recohide{margin:6px 0 0;font-size:.82rem}

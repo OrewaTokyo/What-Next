@@ -40,6 +40,10 @@
 - **Pick for two** – on Pick: type a friend's AniList username and it picks something you could watch or read together from both plan-to-watch lists and both tastes, with an Another one button. 18+ titles are never suggested.
 - **Backup and restore** – in Settings: your look, list settings, widgets, PIN lock and Triple Sync setup in one piece of text locked with a passphrase (AES-GCM). Copy it or share it as a file, and restore it on this or a new phone.
 - **Sync reminder** – with Triple Sync's automatic sync on, the Android app can remind you when a sync is due. A sync still only runs while the app is open, so the reminder brings you back and opening the app starts it.
+- **Because you loved…** – on every title page the Recommendations row now leaves out what is already on your lists, downvoted ones, and 18+ titles (unless the page is 18+), says how many it hid, and is named after what you think of the title ("Because you loved X" from a score of 8 or more).
+- **Seasonal chart for your taste** – a new "For my taste" sort in Discover > Seasonal ranks the season by how well each show's themes suit you, and shows a fit percentage on every card. The chart's one-tap add to planning is unchanged.
+- **Backlog planner** – on your Profile: how many hours your plan-to-watch and plan-to-read lists add up to, the day you would be through them at your own pace (or 30 min, 1 h, 2 h a day), and a queue in priority or shortest-first order with a finish day for each title.
+- **Your taste over the years** – a card in the taste report: the themes that stood out in each year you finished titles, your best title of each year, and what has risen or faded since your first year.
 - **Profile and stats** – your AniList profile, statistics and favourites.
 - **AniList Triple Sync** (advanced) – copy a list to a second AniList account and to MyAnimeList, with optional Discord cards. Its keys are encrypted on the phone and the page can be locked with a PIN or your fingerprint.
 

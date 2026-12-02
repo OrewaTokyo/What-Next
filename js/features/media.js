@@ -1,6 +1,6 @@
 /* js/features/media.js: media detail page */
 // ---------- Media pages, list editor, trending ----------
-const MEDIA_Q = "query($id:Int){Media(id:$id){id idMal type siteUrl isAdult title{romaji english native} synonyms bannerImage coverImage{extraLarge color} description(asHtml:false) format status episodes chapters volumes duration season seasonYear startDate{year month day} endDate{year month day} source countryOfOrigin averageScore meanScore popularity favourites isFavourite genres rankings{rank type context allTime} tags{name rank isMediaSpoiler isGeneralSpoiler description} studios{edges{isMain node{id name isAnimationStudio}}} nextAiringEpisode{airingAt episode} trailer{id site} externalLinks{site url type} characters(sort:[ROLE,RELEVANCE],perPage:14){edges{role node{id siteUrl name{full} image{medium}}}} staff(sort:[RELEVANCE],perPage:14){edges{role node{id siteUrl name{full} image{medium}}}} relations{edges{relationType node{id type format title{romaji english native} countryOfOrigin coverImage{large}}}} recommendations(sort:RATING_DESC,perPage:12){nodes{rating mediaRecommendation{id type format title{romaji english native} countryOfOrigin coverImage{large} averageScore seasonYear episodes chapters}}} mediaListEntry{id status progress score(format:POINT_100) repeat notes private priority startedAt{year month day} completedAt{year month day} customLists}}}";
+const MEDIA_Q = "query($id:Int){Media(id:$id){id idMal type siteUrl isAdult title{romaji english native} synonyms bannerImage coverImage{extraLarge color} description(asHtml:false) format status episodes chapters volumes duration season seasonYear startDate{year month day} endDate{year month day} source countryOfOrigin averageScore meanScore popularity favourites isFavourite genres rankings{rank type context allTime} tags{name rank isMediaSpoiler isGeneralSpoiler description} studios{edges{isMain node{id name isAnimationStudio}}} nextAiringEpisode{airingAt episode} trailer{id site} externalLinks{site url type} characters(sort:[ROLE,RELEVANCE],perPage:14){edges{role node{id siteUrl name{full} image{medium}}}} staff(sort:[RELEVANCE],perPage:14){edges{role node{id siteUrl name{full} image{medium}}}} relations{edges{relationType node{id type format title{romaji english native} countryOfOrigin coverImage{large}}}} recommendations(sort:RATING_DESC,perPage:25){nodes{rating mediaRecommendation{id type format isAdult title{romaji english native} countryOfOrigin coverImage{large} averageScore seasonYear episodes chapters mediaListEntry{status}}}} mediaListEntry{id status progress score(format:POINT_100) repeat notes private priority startedAt{year month day} completedAt{year month day} customLists}}}";
 const TREND_Q = "query($t:MediaType){Page(perPage:12){media(type:$t,sort:TRENDING_DESC,isAdult:false){id type title{romaji english native} countryOfOrigin bannerImage coverImage{large} averageScore favourites genres description(asHtml:false) studios(isMain:true){nodes{name}} staff(sort:[RELEVANCE],perPage:3){edges{node{name{full}}}}}}}";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const mcache = new Map(), mstack = [], mfresh = new Set();   // mfresh: saved pages already refreshed from AniList in this session
@@ -174,12 +174,15 @@ function renderMedia(m){
     b.onclick = () => openMedia(r.node.id); return b;
   });
   if(rel.length){ const mp = el("button", null, "Relation map ›"); mp.onclick = () => openRelMap(m.id); box.append(msec("Relations", hrow(rel), mp)); }
-  // recommendations
-  const rec = ((m.recommendations && m.recommendations.nodes) || []).filter(n => n.mediaRecommendation).map(n => {
-    const r = n.mediaRecommendation, b = el("button", "relc"), i = new Image(); i.alt = ""; i.loading = "lazy"; i.src = r.coverImage.large;
-    b.append(i, el("b", null, tt(r)), el("i", null, [r.seasonYear, r.averageScore ? "★ " + r.averageScore : "", n.rating ? "👍 " + n.rating : ""].filter(Boolean).join(" · ")));
+  // recommendations: what is already on your lists is left out (reco-math.js)
+  const reco = recoBuild(m, tt(m)), rec = reco.items.map(({ r, rating }) => {
+    const b = el("button", "relc"), i = new Image(); i.alt = ""; i.loading = "lazy"; i.src = r.coverImage.large;
+    b.append(i, el("b", null, tt(r)), el("i", null, [r.seasonYear, r.averageScore ? "★ " + r.averageScore : "", rating ? "👍 " + rating : ""].filter(Boolean).join(" · ")));
     b.onclick = () => openMedia(r.id); return b;
   });
-  if(rec.length) box.append(msec("Recommendations", hrow(rec)));
+  if(rec.length){
+    const note = reco.onList ? el("p", "sub recohide", reco.onList + (reco.onList === 1 ? " more is" : " more are") + " already on your lists, so " + (reco.onList === 1 ? "it is" : "they are") + " not shown.") : null;
+    const sec = msec(reco.title, hrow(rec)); if(note) sec.append(note); box.append(sec);
+  }
   const open = el("button", "go alt", "Open on AniList"); open.onclick = () => openExternal(m.siteUrl); box.append(open);
 }

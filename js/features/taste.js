@@ -119,6 +119,7 @@ function tzRender(rep){
   vb.append(el("p", "tzfoot", "Each side is compared with the average fan. In the middle, both sides pull equally."));
   body.append(vb);
   if(ex) tzExtra(rep, body, kind);
+  body.append(ttCard(kind));
   body.append(tmCard(kind));
   const share = el("button", "go", "Share my taste report"); share.onclick = () => tsOpen(rep); body.append(share);
   body.append(el("p", "tzfoot", "Based on " + rep.n + " " + kind + " titles in your list (" + rep.scored + " rated), compared with the most popular titles on AniList."));

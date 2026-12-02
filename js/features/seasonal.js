@@ -2,15 +2,28 @@
 // ---------- Seasonal chart ----------
 const SEASONS = ["WINTER", "SPRING", "SUMMER", "FALL"];
 const curSeason = (d = new Date()) => SEASONS[Math.floor(d.getMonth() / 3)];
-const SZ_Q = "query($p:Int,$s:MediaSeason,$y:Int){Page(page:$p,perPage:50){pageInfo{hasNextPage} media(season:$s,seasonYear:$y,type:ANIME,isAdult:false,sort:[POPULARITY_DESC]){id type format status title{romaji english native} countryOfOrigin coverImage{large} averageScore popularity favourites trending startDate{year month day} mediaListEntry{status score(format:POINT_100)} studios(isMain:true){nodes{name}}}}}";
+const SZ_Q = "query($p:Int,$s:MediaSeason,$y:Int){Page(page:$p,perPage:50){pageInfo{hasNextPage} media(season:$s,seasonYear:$y,type:ANIME,isAdult:false,sort:[POPULARITY_DESC]){id type format status genres tags{name rank isMediaSpoiler} title{romaji english native} countryOfOrigin coverImage{large} averageScore popularity favourites trending startDate{year month day} mediaListEntry{status score(format:POINT_100)} studios(isMain:true){nodes{name}}}}}";
 const SZ_FORMATS = [["TV", "TV"], ["TV_SHORT", "TV Short"], ["MOVIE", "Movie"], ["OVA", "OVA"], ["ONA", "ONA"], ["SPECIAL", "Special"], ["MUSIC", "Music"]];
-const SZ_SORTS = [["TITLE", "Title"], ["MYSCORE", "Score"], ["DATE", "Release Date"], ["AVG", "Average Score"], ["POP", "Popularity"], ["FAV", "Favorites"], ["TREND", "Trending"]];
-const sz = { year: new Date().getFullYear(), season: curSeason(), sort: "POP", order: "DESC", hideList: false, onlyList: false, items: [], loading: false, token: 0, cache: new Map() };
+const SZ_SORTS = [["TITLE", "Title"], ["MYSCORE", "Score"], ["DATE", "Release Date"], ["AVG", "Average Score"], ["POP", "Popularity"], ["FAV", "Favorites"], ["TREND", "Trending"], ["FIT", "For my taste"]];
+const sz = { year: new Date().getFullYear(), season: curSeason(), sort: "POP", order: "DESC", hideList: false, onlyList: false, items: [], loading: false, token: 0, cache: new Map(), profile: null, fitState: "" };   // profile: your taste (from the taste report) once it is read, fitState: "", loading, ready, few or error
 const szDate = m => { const d = m.startDate || {}; return (d.year || 9999) * 10000 + (d.month || 12) * 100 + (d.day || 31); };
 const SZ_KEY = {
   TITLE: m => tt(m).toLowerCase(), MYSCORE: m => (m.mediaListEntry && m.mediaListEntry.score) || 0, DATE: szDate,
-  AVG: m => m.averageScore || 0, POP: m => m.popularity || 0, FAV: m => m.favourites || 0, TREND: m => m.trending || 0,
+  AVG: m => m.averageScore || 0, POP: m => m.popularity || 0, FAV: m => m.favourites || 0, TREND: m => m.trending || 0, FIT: m => szFit(m) === null ? -1 : szFit(m),
 };
+// How well a show suits your taste (percent, 50 is the average fan), or null when your taste is not known yet. See pair-math.js for the maths.
+const szFit = m => sz.profile ? pairPct(pairFit(sz.profile, m)) : null;
+// Reads your taste report's data once (the taste report and this chart share it) and redraws.
+async function szTaste(){
+  if(sz.fitState === "ready" || sz.fitState === "loading") return;
+  sz.fitState = "loading"; szRender();
+  try{
+    const rep = await tzGet("anime");
+    if(!rep.ready){ sz.fitState = "few"; }
+    else{ sz.profile = tmProfile(tz.entries.anime, await tzRef("anime")); sz.fitState = "ready"; }
+  }catch(_){ sz.fitState = "error"; }
+  szRender();
+}
 function szSorted(list){
   const key = SZ_KEY[sz.sort], dir = sz.order === "DESC" ? -1 : 1;
   return list.slice().sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * dir || tt(a).localeCompare(tt(b)); });
@@ -22,6 +35,7 @@ function szCard(m){
   info.append(el("b", null, tt(m)), el("span", "dsub", studio || ""));
   const stats = el("div", "szstats");
   for(const [icon, val] of [["★", m.averageScore || "–"], ["♥", nf(m.favourites)], ["▦", nf(m.popularity)]]){ const s = el("span"); s.append(el("i", "szi", icon), String(val)); stats.append(s); }
+  const fit = szFit(m); if(fit !== null) stats.append(el("span", "szfit", fit + "% fit"));
   info.append(stats);
   const foot = el("div", "dfoot"), draw = () => { foot.replaceChildren(); const chip = statusChip(m); foot.append(chip || planBtn(m, draw)); }; draw(); info.append(foot);
   c.append(img, info); c.onclick = ev => { if(!ev.target.closest("button")) openMedia(m.id); }; return c;
@@ -30,7 +44,8 @@ function szRender(){
   const box = $("#szList"); box.replaceChildren();
   const on = m => !!(m.mediaListEntry && m.mediaListEntry.status);
   const items = sz.items.filter(m => !(sz.hideList && on(m)) && !(sz.onlyList && !on(m)));
-  $("#szCount").textContent = sz.loading ? "Loading…" : items.length + " title" + (items.length === 1 ? "" : "s");
+  const fitNote = sz.sort !== "FIT" ? "" : sz.fitState === "loading" ? " · Reading your taste…" : sz.fitState === "few" ? " · Finish and rate at least " + TZ_MIN_TITLES + " anime so your taste is known." : sz.fitState === "error" ? " · Couldn't read your taste. Try again." : "";
+  $("#szCount").textContent = (sz.loading ? "Loading…" : items.length + " title" + (items.length === 1 ? "" : "s")) + fitNote;
   if(!items.length && !sz.loading){ box.append(dxEmpty(sz.items.length ? "Nothing matches these filters." : "No anime found for this season yet.")); return; }
   for(const [fmt, label] of SZ_FORMATS){
     const part = szSorted(items.filter(m => m.format === fmt)); if(!part.length) continue;
@@ -49,6 +64,7 @@ async function szLoad(){
   if(sz.cache.has(key)){ sz.items = sz.cache.get(key); sz.loading = false; szRender(); return; }
   // A saved chart (3 days) shows at once. If it is older than 10 minutes it is refreshed quietly, because "on your list" may have changed.
   let saved = cacheMetaAs("card", "season_" + key, CACHE_OK.medias), quiet = false;
+  if(saved && saved.d.some(m => !Array.isArray(m.tags))) saved = null;   // a chart saved before shows carried their themes can't be ranked by taste: load it again
   if(saved){
     sz.items = saved.d; sz.loading = false;
     try{ szRender(); }catch(_){ cacheDel("card", "season_" + key); saved = null; }   // a damaged saved chart is thrown away and loaded again
@@ -77,7 +93,7 @@ async function szLoad(){
 const szYears = () => { const y = new Date().getFullYear() + 1, out = []; for(let i = y; i >= 1970; i--) out.push([i, String(i)]); return out; };
 $("#szYear").onclick = () => pickSheet("Year", szYears(), sz.year, v => { sz.year = Number(v); szLoad(); });
 $("#szSeason").onclick = () => pickSheet("Season", SEASONS.map(s => [s, s]), sz.season, v => { sz.season = v; szLoad(); });
-$("#szSort").onclick = () => pickSheet("Sort", SZ_SORTS, sz.sort, v => { sz.sort = v; szBar(); szRender(); });
+$("#szSort").onclick = () => pickSheet("Sort", SZ_SORTS, sz.sort, v => { sz.sort = v; if(v === "FIT"){ sz.order = "DESC"; if(sz.fitState === "error" || sz.fitState === "few") sz.fitState = ""; } szBar(); szRender(); if(v === "FIT") szTaste(); });
 $("#szOrder").onclick = () => pickSheet("Order by", [["DESC", "Descending"], ["ASC", "Ascending"]], sz.order, v => { sz.order = v; szBar(); szRender(); });
 $("#szHide").onclick = () => { sz.hideList = !sz.hideList; if(sz.hideList) sz.onlyList = false; szBar(); szRender(); };
 $("#szOnly").onclick = () => { sz.onlyList = !sz.onlyList; if(sz.onlyList) sz.hideList = false; szBar(); szRender(); };

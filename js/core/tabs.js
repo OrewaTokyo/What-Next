@@ -1,7 +1,7 @@
 /* js/core/tabs.js: bottom tabs, screen switching, blur covers */
 // ---------- Tabs and cover blur ----------
-const SCREENS = { pick: "#pickWrap", anime: "#lists", manga: "#lists", discover: "#discover", seasonal: "#seasonal", taste: "#taste", yir: "#yir", pair: "#pair", calendar: "#calendar", schedule: "#schedule", profile: "#profile", stats: "#stats", chat: "#chat", settings: "#settings", notifications: "#notifs", "set-notify": "#setNotify", "set-app": "#setApp", "set-anilist": "#setAnilist", "set-lists": "#setLists", "set-sync": "#setSync", "set-account": "#setAccount", "set-backup": "#setBackup", "set-about": "#setAbout" };
-const TAB_OF = { notifications: "", "set-notify": "profile", taste: "profile", yir: "profile", pair: "pick", seasonal: "discover", calendar: "discover", stats: "profile", chat: "profile", settings: "profile", "set-app": "profile", "set-anilist": "profile", "set-lists": "profile", "set-sync": "profile", "set-account": "profile", "set-backup": "profile", "set-about": "profile" };
+const SCREENS = { pick: "#pickWrap", anime: "#lists", manga: "#lists", discover: "#discover", seasonal: "#seasonal", taste: "#taste", yir: "#yir", pair: "#pair", backlog: "#backlog", calendar: "#calendar", schedule: "#schedule", profile: "#profile", stats: "#stats", chat: "#chat", settings: "#settings", notifications: "#notifs", "set-notify": "#setNotify", "set-app": "#setApp", "set-anilist": "#setAnilist", "set-lists": "#setLists", "set-sync": "#setSync", "set-account": "#setAccount", "set-backup": "#setBackup", "set-about": "#setAbout" };
+const TAB_OF = { notifications: "", "set-notify": "profile", taste: "profile", yir: "profile", pair: "pick", backlog: "profile", seasonal: "discover", calendar: "discover", stats: "profile", chat: "profile", settings: "profile", "set-app": "profile", "set-anilist": "profile", "set-lists": "profile", "set-sync": "profile", "set-account": "profile", "set-backup": "profile", "set-about": "profile" };
 function showTab(t){
   if(typeof crumb === "function") crumb("screen " + t);
   if(t === "set-sync" && !advancedOn()) t = "settings";   // AniList Triple Sync only opens when Advanced features are on
@@ -15,6 +15,7 @@ function showTab(t){
   if(t === "taste") tasteOpen();
   if(t === "yir") yirOpen();
   if(t === "pair") pairOpen();
+  if(t === "backlog") backlogOpen();
   if(t === "calendar") calendarOpen();
   if(t === "pick") loadTrending();
   if(t === "schedule") renderSchedule();
