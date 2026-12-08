@@ -158,7 +158,7 @@ jobs:
       - name: Name the APK
         run: cp "${{ steps.build.outputs.apk }}" "WhatNext-v${{ steps.ver.outputs.name }}.apk"
       - name: Publish a new release for this build
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.ver.outputs.name }}
           name: What Next? v${{ steps.ver.outputs.name }}${{ steps.build.outputs.kind == 'debug' && ' (debug build, do not install)' || '' }}
