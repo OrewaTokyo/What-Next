@@ -1,0 +1,23 @@
+<section id="setBackup" hidden>
+  <button class="back" data-go="settings">← Settings</button>
+  <h2 class="ph">Backup and restore</h2>
+  <p class="sub">Keeps how the app looks and works for you in one piece of locked text: theme, list settings, filters, widgets, PIN lock, reminders and your Triple Sync setup. Your AniList lists are not in it, they always come back from AniList. Choose a passphrase and remember it. Without it the backup cannot be opened, and nobody can recover it for you.</p>
+  <div class="q">Back up</div>
+  <div class="card" style="margin-top:0">
+    <input id="bkPass" class="bkin" type="password" placeholder="Passphrase (at least 6 characters)" autocomplete="new-password" autocapitalize="none" spellcheck="false" aria-label="Passphrase for the backup">
+    <button class="go" id="bkCopy">Copy backup</button>
+    <button class="go alt" id="bkShare">Share as a file</button>
+    <textarea id="bkOut" class="bkin" rows="4" readonly hidden aria-label="Your backup. Select all and copy it."></textarea>
+    <p class="sub" id="bkMsg" style="min-height:1.2em"></p>
+  </div>
+  <div class="q">Restore</div>
+  <div class="card" style="margin-top:0">
+    <textarea id="bkText" class="bkin" rows="4" placeholder="Paste your backup here, or choose the file" spellcheck="false" aria-label="Backup text"></textarea>
+    <input type="file" id="bkFile" accept=".txt,text/plain" hidden>
+    <button class="go alt" id="bkPick">Choose a backup file</button>
+    <input id="bkPass2" class="bkin" type="password" placeholder="Passphrase of the backup" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Passphrase of the backup">
+    <button class="go" id="bkOpen">Check backup</button>
+    <div id="bkFound"></div>
+    <p class="sub" id="bkMsg2" style="min-height:1.2em"></p>
+  </div>
+</section>

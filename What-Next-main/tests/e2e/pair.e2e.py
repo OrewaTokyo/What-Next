@@ -1,0 +1,37 @@
+# Pick for two: the button on Pick, a bad name, your own name, a real run with a friend, "Another one", and switching to Read.
+from harness import *
+R = []
+def check(n, c, d=""): R.append(bool(c)); print(("PASS " if c else "FAIL ") + n + ((" :: " + str(d)) if d and not c else ""))
+def main(page, out):
+    t = lambda sel: page.inner_text(sel)
+    page.click('#tabs [data-v="pick"]'); page.wait_for_selector("#pairBtn", state="visible", timeout=8000)
+    check("Pick has a Pick for two button", "Pick for two" in t("#pairBtn"))
+    page.click("#pairBtn"); page.wait_for_selector("#pair", state="visible")
+    check("the Pick tab stays marked while on this screen", page.get_attribute('#tabs [data-v="pick"]', "aria-pressed") == "true")
+    page.fill("#pairName", "no good!"); page.click("#pairGo")
+    check("a bad name gets a hint", "letters, numbers and underscores" in t("#pairBody"), t("#pairBody"))
+    page.fill("#pairName", "tester"); page.click("#pairGo")
+    check("your own name is refused (any capitals)", "That is you" in t("#pairBody"), t("#pairBody"))
+    page.fill("#pairName", "@kai_friend"); page.click("#pairGo"); page.wait_for_selector("#pairBody .pairhero, #pairBody .msg:not(:has-text('Reading'))", timeout=20000)
+    body = t("#pairBody")
+    check("it picks a title and says why", page.locator("#pairBody .pairhero").count() == 1 and "You " in t("#pairBody .pairwhy") and "kai_friend" in t("#pairBody .pairwhy"), body[:200])
+    check("the hero says where it comes from", any(s in t("#pairBody .pairwhy") for s in ("On both your lists", "From your list", "From kai_friend's list")), t("#pairBody .pairwhy"))
+    check("the percentages are explained", "50% is the average fan" in body and "18+ titles are never suggested" in body)
+    first = t("#pairBody .pairhero h3")
+    if page.locator("#pairBody .go.alt:visible").count():
+        page.click('#pairBody .go.alt:has-text("Another one")'); page.wait_for_timeout(200)
+        check("Another one shows a different title", t("#pairBody .pairhero h3") != first, (first, t("#pairBody .pairhero h3")))
+    check("the lists are shown with both percentages", page.locator("#pairBody .tzrow .tzt").count() >= 1)
+    names = page.eval_on_selector_all("#pairBody .tzrow", "rows => rows.map(r => r.textContent)")
+    allText = " ".join(names)
+    check("titles on both lists, only yours and only the friend's are all offered", all(("Pair Title %d" % i) in allText for i in (7001, 7101, 7201)), allText[:300])
+    check("an 18+ title and one that is not out yet are never offered", "Pair Title 7301" not in allText and "Pair Title 7302" not in allText)
+    page.evaluate("showTab('pair')")
+    page.click('#pairKinds [data-v="manga"]')
+    check("switching to Read clears the answer and marks the chip", page.locator("#pairBody .pairhero").count() == 0 and page.get_attribute('#pairKinds [data-v="manga"]', "aria-pressed") == "true")
+    page.click('#pair .back'); check("back returns to Pick", page.locator("#pickWrap").is_visible())
+out = run(main)
+real = [c for c in out["console"] if "Failed to load resource" not in c[1]]
+check("no console errors", not real and not out["errors"], (real[:2], out["errors"][:2]))
+print("%d checks, %d failed" % (len(R), R.count(False)))
+import sys; sys.exit(1 if False in R else 0)

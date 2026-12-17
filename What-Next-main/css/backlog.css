@@ -1,0 +1,10 @@
+/* css/backlog.css: Backlog planner (Profile > Backlog planner) */
+.blhero{text-align:left}
+.blbig{font-size:3rem;font-weight:900;line-height:1;letter-spacing:-.03em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bllist{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.blrow{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px 8px 8px;font:inherit;color:var(--ink);text-align:left;background:var(--card);border:0;border-radius:16px;cursor:pointer}
+.blrow img{flex:none;width:44px;height:62px;object-fit:cover;border-radius:10px;background:var(--bg)}
+.blinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.blinfo b{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bldone{flex:none;font-weight:700;font-size:.85rem;color:var(--sakura);text-align:right}
+.blorder{margin-top:4px}

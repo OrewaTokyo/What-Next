@@ -1,0 +1,7 @@
+/* css/backup.css: Settings > Backup and restore */
+#setBackup .bkin{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px 14px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line,rgba(255,255,255,.14));border-radius:14px}
+#setBackup textarea.bkin{resize:vertical;min-height:84px;word-break:break-all}
+#setBackup .go{margin-bottom:10px}
+#bkFound .bkfound{margin:4px 0 10px;padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line,rgba(255,255,255,.14))}
+#bkFound .bkfound p{margin:0 0 6px}
+#bkFound .bkwarn{color:var(--sakura)}
