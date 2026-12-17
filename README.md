@@ -10,9 +10,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tokyo720022-create/What-Next/actions/workflows/build-apk.yml"><img src="https://github.com/tokyo720022-create/What-Next/actions/workflows/build-apk.yml/badge.svg" alt="Build APK"></a>
-  <a href="https://github.com/tokyo720022-create/What-Next/actions/workflows/tests.yml"><img src="https://github.com/tokyo720022-create/What-Next/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
-  <a href="https://github.com/tokyo720022-create/What-Next/releases/latest"><img src="https://img.shields.io/badge/download-latest%20APK-8B7CFF" alt="Download"></a>
+  <a href="https://github.com/OrewaTokyo/What-Next/actions/workflows/build-apk.yml"><img src="https://github.com/OrewaTokyo/What-Next/actions/workflows/build-apk.yml/badge.svg" alt="Build APK"></a>
+  <a href="https://github.com/OrewaTokyo/What-Next/actions/workflows/tests.yml"><img src="https://github.com/OrewaTokyo/What-Next/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/OrewaTokyo/What-Next/releases/latest"><img src="https://img.shields.io/badge/download-latest%20APK-8B7CFF" alt="Download"></a>
 </p>
 
 ## Screenshots
@@ -43,13 +43,15 @@
 - **Because you loved…** – on every title page the Recommendations row now leaves out what is already on your lists, downvoted ones, and 18+ titles (unless the page is 18+), says how many it hid, and is named after what you think of the title ("Because you loved X" from a score of 8 or more).
 - **Seasonal chart for your taste** – a new "For my taste" sort in Discover > Seasonal ranks the season by how well each show's themes suit you, and shows a fit percentage on every card. The chart's one-tap add to planning is unchanged.
 - **Backlog planner** – on your Profile: how many hours your plan-to-watch and plan-to-read lists add up to, the day you would be through them at your own pace (or 30 min, 1 h, 2 h a day), and a queue in priority or shortest-first order with a finish day for each title.
+- **Stalled titles** – on your Profile: what you are watching or reading but have not touched for 14, 30, 60 or 90 days, with Keep watching, Pause and Drop in one tap (or Mark completed when you are already at the last episode). A show that is still airing and that you are caught up on is not counted. A small card on the Pick screen tells you when titles have stalled; its ✕ hides it for a week.
+- **Where to watch / Where to read** – on a title's Details: the working streaming and reading links, with the language and the service's colour. Tap ☆ on the services you have; yours come first, and a line says whether the title is on any of them.
 - **Your taste over the years** – a card in the taste report: the themes that stood out in each year you finished titles, your best title of each year, and what has risen or faded since your first year.
 - **Profile and stats** – your AniList profile, statistics and favourites.
 - **AniList Triple Sync** (advanced) – copy a list to a second AniList account and to MyAnimeList, with optional Discord cards. Its keys are encrypted on the phone and the page can be locked with a PIN or your fingerprint.
 
 ## Install
 
-1. Open the [latest release](https://github.com/tokyo720022-create/What-Next/releases/latest) on your phone and download the APK.
+1. Open the [latest release](https://github.com/OrewaTokyo/What-Next/releases/latest) on your phone and download the APK.
 2. Install it (allow installs from your browser if Android asks) and tap **Log in with AniList**.
 3. Every new build installs over the old one and keeps your data.
 

@@ -1,25 +1,14 @@
 package app.whatnext.addon
 
 import android.content.Context
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
 /** Marks progress on AniList for the widget's tick button, with the login that the app keeps in the encrypted store (the same one WnSecurePlugin and WnPollWorker read). */
 object WnApi {
-    private fun token(ctx: Context): String? {
-        val master = MasterKey.Builder(ctx).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
-        val prefs = EncryptedSharedPreferences.create(
-            ctx,
-            "wn_secure",
-            master,
-            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-        )
-        return prefs.getString("wn_token", null)
-    }
+    // The login comes from the shared encrypted store (file "wn_secure", the same one the app writes to).
+    private fun token(ctx: Context): String? = WnSecureStore.get(ctx).getString("wn_token", null)
 
     // Sets the progress of one title. A title that reaches its last episode or chapter is marked Completed. Returns true when AniList accepted it.
     fun setProgress(ctx: Context, mediaId: Long, progress: Int, total: Int): Boolean {
@@ -47,7 +36,7 @@ object WnApi {
             } finally {
                 conn.disconnect()
             }
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             WnWidgetStore.note(ctx, "tick: " + e.javaClass.simpleName)
             return false
         }

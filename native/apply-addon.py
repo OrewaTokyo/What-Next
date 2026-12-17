@@ -26,6 +26,22 @@ WIDGET_FILES = ["WnWidgetPlugin.kt", "WnWidgetStore.kt", "WnWidgetKit.kt", "WnAp
 NOTIFY_FILES = ["WnNotifyPlugin.kt", "WnPollWorker.kt", "WnImagePlugin.kt", "WnLockPlugin.kt"] + WIDGET_FILES
 EXTRA_PLUGINS = ["WnNotifyPlugin", "WnImagePlugin", "WnLockPlugin", "WnWidgetPlugin"]   # registered next to WnSecurePlugin unless --secure-only
 MARK = "what-next-addon"
+# When Android ends the web view's process (it ran out of memory, or was reclaimed while the app sat unused), Capacitor does nothing and Android
+# closes the whole app. This puts the screen back instead (once per 15 seconds, so a web view that cannot start at all still ends the app).
+RENDER_GONE = (
+    "        try {   // %s\n"
+    "            getBridge().addWebViewListener(new WebViewListener() {\n"
+    "                @Override\n"
+    "                public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {\n"
+    "                    long now = System.currentTimeMillis();\n"
+    "                    if (now - wnLastRecover < 15000) return false;\n"
+    "                    wnLastRecover = now;\n"
+    "                    runOnUiThread(new Runnable() { public void run() { recreate(); } });\n"
+    "                    return true;\n"
+    "                }\n"
+    "            });\n"
+    "        } catch (Throwable ignored) { }\n"
+) % "what-next-addon"
 
 
 def fail(msg):
@@ -109,19 +125,21 @@ def main(android, here, notify=True):
             fail("MainActivity.java has code of its own, so the add-on is not registered automatically")
         body = (
             "public class MainActivity extends BridgeActivity {\n"
+            "    private static long wnLastRecover = 0;\n"
             "    @Override\n"
             "    public void onCreate(Bundle savedInstanceState) {\n"
             "        registerPlugin(WnSecurePlugin.class);   // %s\n"
             "%s"
             "        super.onCreate(savedInstanceState);\n"
+            "%s"
             "    }\n"
-            "}" % (MARK, "".join("        registerPlugin(%s.class);   // %s\n" % (x, MARK) for x in extras))
+            "}" % (MARK, "".join("        registerPlugin(%s.class);   // %s\n" % (x, MARK) for x in extras), RENDER_GONE)
         )
         text = text[: m.start()] + body + text[m.end():]
         p = re.search(r"^package [^\n]*\n", text, re.M)
         if not p:
             fail("MainActivity.java has no package line")
-        text = text[: p.end()] + "\nimport android.os.Bundle;\nimport %s.WnSecurePlugin;\n%s" % (PACKAGE, "".join("import %s.%s;\n" % (PACKAGE, x) for x in extras)) + text[p.end():]
+        text = text[: p.end()] + "\nimport android.os.Bundle;\nimport android.webkit.RenderProcessGoneDetail;\nimport android.webkit.WebView;\nimport com.getcapacitor.WebViewListener;\nimport %s.WnSecurePlugin;\n%s" % (PACKAGE, "".join("import %s.%s;\n" % (PACKAGE, x) for x in extras)) + text[p.end():]
     else:
         # an earlier run added only some plugins: add the missing ones next to the first
         for x in extras:

@@ -74,12 +74,17 @@ class WnLockPlugin : Plugin() {
     @PluginMethod
     fun secure(call: PluginCall) {
         val on = call.getBoolean("on", false) ?: false
-        activity.runOnUiThread {
+        val host = activity
+        if (host == null) {
+            call.reject("failed")
+            return
+        }
+        host.runOnUiThread {
             try {
                 if (on) {
-                    activity.window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+                    host.window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
                 } else {
-                    activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    host.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 }
                 call.resolve()
             } catch (e: Exception) {

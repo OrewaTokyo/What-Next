@@ -32,6 +32,7 @@ const poolName = user => "pool_" + String(user || acctUser()).toLowerCase();
 function paintFromCache(name, items){
   state.items = items; state.user = name; state.fromCache = true;
   buildGenres();
+  if(typeof stNudge === "function") stNudge();
   $("#whoName").textContent = name;
   $("#setup").hidden = true; $("#app").hidden = false;
   $("#result").replaceChildren(); pick();
@@ -50,6 +51,7 @@ async function loadList(user){
     state.user = user;
     const painted = state.fromCache; state.fromCache = false;
     buildGenres(painted);
+    if(typeof stNudge === "function") stNudge();
     $("#whoName").textContent = user;
     $("#setup").hidden = true; $("#app").hidden = false;
     if(!state.items.length) return msg("Your lists have nothing in Watching, Reading, or Planning yet.");

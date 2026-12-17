@@ -1,0 +1,24 @@
+/* css/stalled.css: Stalled titles (Profile > Stalled titles), the nudge on the Pick screen, and Where to watch on the Details screen */
+.stlist{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.strow{display:flex;flex-direction:column;gap:6px;padding:6px 6px 10px;background:var(--card);border-radius:16px}
+.strow .blrow{padding:2px 6px 2px 2px;background:transparent}
+.stidle{font-size:.82rem;font-weight:700;color:var(--sakura)}
+.stacts{display:flex;flex-wrap:wrap;gap:8px;padding:0 6px}
+.stacts .chip:disabled{opacity:.5}
+.stnudge{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 0 10px;padding:8px 8px 8px 14px;background:var(--card);border-radius:16px;border-left:4px solid var(--sakura)}
+.stnudge[hidden]{display:none}
+.stnt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.stnt small{color:var(--muted,inherit);opacity:.8}
+.stnacts{display:flex;align-items:center;gap:6px;flex:none}
+.stnudge .chip{flex:none;width:auto;min-height:0;padding:9px 16px;font-size:.9rem}
+.stnudge .chip.stx{padding:9px 12px;opacity:.75}
+.wwbox{display:flex;flex-direction:column;gap:8px}
+.wwlist{display:flex;flex-wrap:wrap;gap:8px}
+.wwitem{display:flex;align-items:stretch;background:var(--card);border-radius:999px;overflow:hidden}
+.wwitem.mine{box-shadow:inset 0 0 0 2px var(--sakura)}
+.wwgo,.wwstar{font:inherit;color:var(--ink);background:transparent;border:0;cursor:pointer}
+.wwgo{display:flex;align-items:center;gap:8px;padding:8px 6px 8px 12px}
+.wwgo small{opacity:.7}
+.wwdot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--sakura)}
+.wwstar{padding:0 12px 0 6px;font-size:1.05rem;min-width:44px}
+.wwnote{margin:0}
