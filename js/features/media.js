@@ -1,6 +1,6 @@
 /* js/features/media.js: media detail page */
 // ---------- Media pages, list editor, trending ----------
-const MEDIA_Q = "query($id:Int){Media(id:$id){id idMal type siteUrl isAdult title{romaji english native} synonyms bannerImage coverImage{extraLarge color} description(asHtml:false) format status episodes chapters volumes duration season seasonYear startDate{year month day} endDate{year month day} source countryOfOrigin averageScore meanScore popularity favourites isFavourite genres rankings{rank type context allTime} tags{name rank isMediaSpoiler isGeneralSpoiler description} studios{edges{isMain node{id name isAnimationStudio}}} nextAiringEpisode{airingAt episode} trailer{id site} externalLinks{site url type} characters(sort:[ROLE,RELEVANCE],perPage:14){edges{role node{id siteUrl name{full} image{medium}}}} staff(sort:[RELEVANCE],perPage:14){edges{role node{id siteUrl name{full} image{medium}}}} relations{edges{relationType node{id type format title{romaji english native} countryOfOrigin coverImage{large}}}} recommendations(sort:RATING_DESC,perPage:25){nodes{rating mediaRecommendation{id type format isAdult title{romaji english native} countryOfOrigin coverImage{large} averageScore seasonYear episodes chapters mediaListEntry{status}}}} mediaListEntry{id status progress score(format:POINT_100) repeat notes private priority startedAt{year month day} completedAt{year month day} customLists}}}";
+const MEDIA_Q = "query($id:Int){Media(id:$id){id idMal type siteUrl isAdult title{romaji english native} synonyms bannerImage coverImage{extraLarge color} description(asHtml:false) format status episodes chapters volumes duration season seasonYear startDate{year month day} endDate{year month day} source countryOfOrigin averageScore meanScore popularity favourites isFavourite genres rankings{rank type context allTime} tags{name rank isMediaSpoiler isGeneralSpoiler description} studios{edges{isMain node{id name isAnimationStudio}}} nextAiringEpisode{airingAt episode} trailer{id site} externalLinks{site url type language color isDisabled} characters(sort:[ROLE,RELEVANCE],perPage:14){edges{role node{id siteUrl name{full} image{medium}}}} staff(sort:[RELEVANCE],perPage:14){edges{role node{id siteUrl name{full} image{medium}}}} relations{edges{relationType node{id type format title{romaji english native} countryOfOrigin coverImage{large}}}} recommendations(sort:RATING_DESC,perPage:25){nodes{rating mediaRecommendation{id type format isAdult title{romaji english native} countryOfOrigin coverImage{large} averageScore seasonYear episodes chapters mediaListEntry{status}}}} mediaListEntry{id status progress score(format:POINT_100) repeat notes private priority startedAt{year month day} completedAt{year month day} customLists}}}";
 const TREND_Q = "query($t:MediaType){Page(perPage:12){media(type:$t,sort:TRENDING_DESC,isAdult:false){id type title{romaji english native} countryOfOrigin bannerImage coverImage{large} averageScore favourites genres description(asHtml:false) studios(isMain:true){nodes{name}} staff(sort:[RELEVANCE],perPage:3){edges{node{name{full}}}}}}}";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const mcache = new Map(), mstack = [], mfresh = new Set();   // mfresh: saved pages already refreshed from AniList in this session
@@ -21,6 +21,9 @@ function msec(title, body, action){
   s.append(h, body); return s;
 }
 
+// The services you marked as yours (names, kept on this phone).
+function wwLoad(){ try{ const v = JSON.parse(localStorage.getItem("wn_svc") || "[]"); return Array.isArray(v) ? v.filter(x => typeof x === "string").slice(0, WW_MAX_MINE) : []; }catch(_){ return []; } }
+function wwSave(list){ try{ localStorage.setItem("wn_svc", JSON.stringify(list)); }catch(_){ warnStorage("your services"); } }
 function openMedia(id){ if(mstack[mstack.length - 1] !== id) mstack.push(id); showMedia(id); }
 function showTop(){ const t = mstack[mstack.length - 1]; if(typeof t === "number") showMedia(t); else showEntity(t); }
 function closeMedia(){ mstack.pop(); if(mstack.length) showTop(); else $("#media").hidden = true; }
@@ -159,12 +162,26 @@ function renderMedia(m){
     const sp = el("button", null, "Show spoilers"); sp.onclick = () => { spoilers = !spoilers; sp.textContent = spoilers ? "Hide spoilers" : "Show spoilers"; drawTags(); };
     drawTags(); box.append(msec("Tags", tb, sp));
   }
-  // where to watch or read
-  const links = (m.externalLinks || []).filter(l => l.type === "STREAMING" && /^https?:\/\//i.test(l.url || ""));   // openExternal() also refuses anything that is not a web page
-  if(links.length){
-    const w = el("div");
-    links.forEach(l => { const b = el("button", "rk", l.site); b.style.border = "0"; b.style.cursor = "pointer"; b.style.color = "var(--ink)"; b.onclick = () => openExternal(l.url); w.append(b); });
-    box.append(msec(type === "anime" ? "Where to watch" : "Where to read", w));
+  // where to watch or read: working links only, the services you marked as yours first (where-math.js)
+  const hasLinks = (m.externalLinks || []).some(l => l && l.type === "STREAMING");
+  if(hasLinks){
+    const ww = el("div", "wwbox"), wnote = el("p", "sub wwnote");
+    const drawWw = () => {
+      const mine = wwLoad(), b = wwBuild(m.externalLinks, mine), list = el("div", "wwlist");
+      for(const i of b.items){
+        const row = el("div", "wwitem" + (i.mine ? " mine" : "")), go = el("button", "wwgo"), dot = el("span", "wwdot"), star = el("button", "wwstar", i.mine ? "★" : "☆");
+        if(i.color) dot.style.background = i.color;
+        go.append(dot, el("span", "wwname", i.site)); if(i.language) go.append(el("small", null, i.language));
+        go.onclick = () => openExternal(i.url);
+        star.setAttribute("aria-pressed", String(i.mine)); star.setAttribute("aria-label", (i.mine ? "Remove " : "Add ") + i.site + (i.mine ? " from" : " to") + " my services");
+        star.onclick = () => { wwSave(wwToggle(wwLoad(), i.site)); drawWw(); };
+        row.append(go, star); list.append(row);
+      }
+      wnote.textContent = wwNote(b); wnote.hidden = !wnote.textContent;
+      ww.replaceChildren(list, wnote);
+    };
+    drawWw();
+    if(ww.querySelector(".wwitem")) box.append(msec(type === "anime" ? "Where to watch" : "Where to read", ww));
   }
   if(m.staff && m.staff.edges.length){ const row = hrow(peopleEdges(m.staff.edges, "staff")); box.append(msec("Staff", row, moreButton(m, "staff", "staff", row))); }
   // relations
