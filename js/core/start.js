@@ -32,13 +32,17 @@ legacyCleanup();
     accountCheck(json.data.Viewer.id);                       // a different account on this phone starts clean
     state.user = name; state.uid = json.data.Viewer.id;
     try{ localStorage.setItem("wn_name", name); }catch(_){}
-    loadList(name);
-    loadTrending();
-    syncAniOptions();
-    flushPending();
-    setTimeout(maybeAutoSync, 3000);
-    sdSoon(8000);   // the phone reminder for the next Triple Sync
-    nfStarted();
+    flushPending();   // small: changes that were waiting go out at once
+    // After days away every saved item has expired, so the list, trending, the options, the auto sync, the reminders and the widgets would all
+    // reload at the same moment, which can use up the web view's memory and close the app. The list comes first; the rest follows one step at a time.
+    const rest = () => {
+      loadTrending();
+      syncAniOptions();
+      sdSoon(8000);   // the phone reminder for the next Triple Sync
+      nfStarted();
+      setTimeout(maybeAutoSync, 12000);
+    };
+    loadList(name).then(rest, rest);
   }catch(err){
     let cn = ""; try{ cn = localStorage.getItem("wn_name") || ""; state.uid = Number(localStorage.getItem("wn_uid")) || 0; }catch(_){}
     if(cn && auth.token){ state.user = cn; nfStarted(); return loadList(cn); }

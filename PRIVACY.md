@@ -28,4 +28,4 @@ None of this is sent to the developer. The app keeps itself out of Android backu
 You can log out, clear saved data (Settings > Account), or uninstall the app at any time. To remove the app's access to your AniList account, remove it in AniList's settings under Apps.
 
 ## Contact
-Open an issue at https://github.com/tokyo720022-create/What-Next/issues
+Open an issue at https://github.com/OrewaTokyo/What-Next/issues

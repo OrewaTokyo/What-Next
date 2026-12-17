@@ -10,8 +10,6 @@ import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import org.json.JSONObject
@@ -31,21 +29,14 @@ class WnPollWorker(context: Context, params: WorkerParameters) : Worker(context,
             poll()
         } catch (e: Exception) {
             // nothing to do: the next run tries again
+        } catch (t: Throwable) {
+            // same: an Error must not end the app's process either
         }
         return Result.success()
     }
 
-    private fun token(): String? {
-        val master = MasterKey.Builder(applicationContext).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
-        val prefs = EncryptedSharedPreferences.create(
-            applicationContext,
-            "wn_secure",
-            master,
-            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-        )
-        return prefs.getString("wn_token", null)
-    }
+    // The login comes from the shared encrypted store (file "wn_secure", the same one the app writes to).
+    private fun token(): String? = WnSecureStore.get(applicationContext).getString("wn_token", null)
 
     private fun query(types: String): String {
         val who = "user{name}"

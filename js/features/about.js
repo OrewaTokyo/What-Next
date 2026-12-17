@@ -1,7 +1,7 @@
 /* js/features/about.js: the About screen: version, check for updates, what's new, licenses, privacy policy and links.
    Releases are read from GitHub (the "latest" release is always the latest stable one: drafts and pre-releases are skipped by GitHub).
    Each release is tagged v<version>-b<build number>, and its text says "version code N", which is also what the installed app reports. */
-const ABOUT_REPO = "tokyo720022-create/What-Next";
+const ABOUT_REPO = "OrewaTokyo/What-Next";
 const ABOUT_URL = "https://github.com/" + ABOUT_REPO;
 const ABOUT_PRIVACY = ABOUT_URL + "/blob/main/PRIVACY.md";
 const ABOUT_LICENSES = [

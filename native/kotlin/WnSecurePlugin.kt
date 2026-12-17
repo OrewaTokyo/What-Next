@@ -1,5 +1,6 @@
 package app.whatnext.addon
 
+import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
@@ -10,22 +11,21 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 
 /**
- * Keeps small secrets (the AniList login token) in Android's encrypted storage. The key that protects them lives in the
- * Android Keystore and never leaves it, so the token is not readable from the app's ordinary files or from a backup.
- *
- * Every method can fail (some phones have a broken Keystore). The app then keeps using its normal storage, so a failure here
- * never logs anybody out. Values are never written to the log.
+ * One encrypted store for the whole app. The plugin, the background worker and the widget tick button all read the login, and often at the same
+ * moment when the app starts after a long time. Each of them used to build its own copy, and two copies being built at once on a cold phone can
+ * fail inside the Keystore. They now share one copy, built once, under a lock.
  */
-@CapacitorPlugin(name = "WnSecure")
-class WnSecurePlugin : Plugin() {
-    private var cached: SharedPreferences? = null
+object WnSecureStore {
+    const val FILE = "wn_secure"
+    @Volatile private var cached: SharedPreferences? = null
 
     @Synchronized
-    private fun store(): SharedPreferences {
+    fun get(ctx: Context): SharedPreferences {
         cached?.let { return it }
-        val master = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
+        val app = ctx.applicationContext
+        val master = MasterKey.Builder(app).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
         val prefs = EncryptedSharedPreferences.create(
-            context,
+            app,
             FILE,
             master,
             EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
@@ -34,6 +34,18 @@ class WnSecurePlugin : Plugin() {
         cached = prefs
         return prefs
     }
+}
+
+/**
+ * Keeps small secrets (the AniList login token) in Android's encrypted storage. The key that protects them lives in the
+ * Android Keystore and never leaves it, so the token is not readable from the app's ordinary files or from a backup.
+ *
+ * Every method can fail (some phones have a broken Keystore). The app then keeps using its normal storage, so a failure here
+ * never logs anybody out. Values are never written to the log.
+ */
+@CapacitorPlugin(name = "WnSecure")
+class WnSecurePlugin : Plugin() {
+    private fun store(): SharedPreferences = WnSecureStore.get(context)
 
     // Only the app's own "wn_" names, and nothing huge.
     private fun keyOf(call: PluginCall): String? {
@@ -51,6 +63,8 @@ class WnSecurePlugin : Plugin() {
             call.resolve(out)
         } catch (e: Exception) {
             call.reject("secure store failed")
+        } catch (t: Throwable) {
+            call.reject("secure store failed")
         }
     }
 
@@ -63,6 +77,8 @@ class WnSecurePlugin : Plugin() {
             if (store().edit().putString(k, v).commit()) call.resolve() else call.reject("secure store failed")
         } catch (e: Exception) {
             call.reject("secure store failed")
+        } catch (t: Throwable) {
+            call.reject("secure store failed")
         }
     }
 
@@ -74,11 +90,12 @@ class WnSecurePlugin : Plugin() {
             call.resolve()
         } catch (e: Exception) {
             call.reject("secure store failed")
+        } catch (t: Throwable) {
+            call.reject("secure store failed")
         }
     }
 
     companion object {
-        private const val FILE = "wn_secure"
         private const val MAX_VALUE = 8192
     }
 }
