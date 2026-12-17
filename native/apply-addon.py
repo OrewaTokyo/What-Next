@@ -139,7 +139,7 @@ def main(android, here, notify=True):
         p = re.search(r"^package [^\n]*\n", text, re.M)
         if not p:
             fail("MainActivity.java has no package line")
-        text = text[: p.end()] + "\nimport android.os.Bundle;\nimport android.webkit.RenderProcessGoneDetail;\nimport android.webkit.WebView;\nimport com.getcapacitor.WebViewListener;\nimport %s.WnSecurePlugin;\n%s" % (PACKAGE, "".join("import %s.%s;\n" % (PACKAGE, x) for x in extras)) + text[p.end():]
+        text = text[: p.end()] + "\nimport android.os.Bundle;\nimport %s.WnSecurePlugin;\n%simport android.webkit.RenderProcessGoneDetail;\nimport android.webkit.WebView;\nimport com.getcapacitor.WebViewListener;\n" % (PACKAGE, "".join("import %s.%s;\n" % (PACKAGE, x) for x in extras)) + text[p.end():]
     else:
         # an earlier run added only some plugins: add the missing ones next to the first
         for x in extras:
