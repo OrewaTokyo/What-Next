@@ -31,9 +31,13 @@
     </details>
 
     <button class="go pickmain" id="pickBtn">Pick for me</button>
-    <div class="pickrow"><button class="chip" id="spinBtn">Surprise me</button><button class="chip" id="lineupBtn">Build a lineup</button></div>
-    <button class="go alt picktaste" id="tastePickBtn" type="button">Something new for my taste</button>
-    <button class="go alt picktaste" id="pairBtn" type="button">Pick for two</button>
+    <div class="q pickq">More ways to choose</div>
+    <div class="pickgrid">
+      <button class="pickopt" id="spinBtn" type="button" data-i="✨" data-sub="One random pick">Surprise me</button>
+      <button class="pickopt" id="lineupBtn" type="button" data-i="🗂️" data-sub="Fill your free time">Build a lineup</button>
+      <button class="pickopt" id="tastePickBtn" type="button" data-i="🧭" data-sub="Beyond your lists">Something new for my taste</button>
+      <button class="pickopt" id="pairBtn" type="button" data-i="👥" data-sub="Something you both like">Pick for two</button>
+    </div>
   </section>
 
   <div id="result" aria-live="polite"></div>

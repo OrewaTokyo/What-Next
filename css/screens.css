@@ -23,12 +23,6 @@
 .btns .chip{min-width:0;padding:13px 8px;border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
 .pickmain{margin-top:12px;padding:17px;font-size:1.1rem}
 .pickmain::before{content:"🎲";margin-right:8px}
-.pickrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.pickrow .chip{min-width:0;padding:13px 10px;border-radius:16px;background:var(--card);box-shadow:var(--shadow);font-size:.92rem}
-#spinBtn::before{content:"✨ "}
-#lineupBtn::before{content:"🗂️ "}
-.picktaste{margin-top:10px;padding:13px;font-size:.92rem;border-radius:16px;background:transparent;border:1.5px dashed var(--line);color:var(--ink)}
-.picktaste::before{content:"🧭 "}
 .cd{align-self:center;flex:none;padding:8px 12px;border-radius:999px;background:var(--grad);color:var(--sakura-ink);font-weight:800;font-size:.85rem}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
 .tile{background:var(--card);border-radius:22px;padding:16px 8px;text-align:center;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;gap:4px}

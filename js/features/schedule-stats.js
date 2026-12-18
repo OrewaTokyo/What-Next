@@ -59,7 +59,10 @@ function renderSchedule(){
     .sort((a, b) => a.media.nextAiringEpisode.airingAt - b.media.nextAiringEpisode.airingAt);
   if(!all.length){
     sub.textContent = ""; strip.hidden = true; $("#schFilter").hidden = true;
-    box.append(el("div", "msg", "No airing anime on your list right now. If you just updated the app, log out and back in to fetch air times. AniList doesn't give manga chapter dates."));
+    const empty = el("div", "msg state"), go = el("button", "go alt", "Open my anime list");
+    empty.append(el("b", null, "Nothing airing right now"), "No airing anime on your list right now. If you just updated the app, log out and back in to fetch air times. AniList doesn't give manga chapter dates.", go);
+    go.onclick = () => showTab("anime");
+    box.append(empty);
     return;
   }
   strip.hidden = false; $("#schFilter").hidden = false;

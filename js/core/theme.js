@@ -93,7 +93,7 @@ function applyTheme(){
   const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = th.v["--bg"];
 }
 function setTheme(id){ LSset("wn_theme", { id }); applyTheme(); fillLook(); }
-function fillLook(){ document.querySelectorAll("#themeGrid .thm").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === themeId()))); if(typeof markThemeDrawers === "function") markThemeDrawers(); }
+function fillLook(){ document.querySelectorAll("#themeGrid .thm").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === themeId()))); if(typeof markThemeDrawers === "function") markThemeDrawers(); if(typeof thSummary === "function") thSummary(); }
 applyTheme();
 // ---------- App options (App Settings) ----------
 const APP_DEF = { adultThemes: false, avatar: "circle", size: "m", splash: true, advanced: false, allpos: { anime: "top", manga: "top" }, relative: true, naming: { JP: "", KR: "", CN: "", TW: "" } };
