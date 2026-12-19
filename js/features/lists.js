@@ -24,7 +24,7 @@ const LS = (k, d) => { try{ return Object.assign({}, d, JSON.parse(localStorage.
 const LSset = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(_){ warnStorage("settings"); return false; } };   // when storage is full the settings can't be kept: say so
 const defFilter = () => ({ sort: "UPDATED", format: "", mstatus: "", country: "", yFrom: "", yTo: "", cMin: "", cMax: "", score: "", gi: [], ge: [] });
 const LY_TYPES = ["linear", "grid", "simplified", "album"];   // List type: Linear = cover and details in a row, Grid = covers, Simplified = text only, Album = big covers with the title on top
-const ly = LS("wn_ly", { layout: "grid", cols: 3, hideUnscored: false, hideProgress: false, quick: true, hideAir: false, showNotes: false, showPriority: false });
+const ly = LS("wn_ly", { layout: "grid", cols: 3, hideUnscored: false, hideProgress: false, quick: true, hideAir: false, hideCont: false, showNotes: false, showPriority: false });
 if(ly.layout === "rows") ly.layout = "linear";   // saved by an older version, when the choice was Grid or List
 if(!LY_TYPES.includes(ly.layout)) ly.layout = "grid";
 const lyRows = () => ly.layout === "linear" || ly.layout === "simplified";
@@ -175,8 +175,10 @@ function renderList(opts){
   const cb = $("#lListsBtn"), hasCustom = customCounts(L.entries).length > 0;
   cb.hidden = !(hasCustom || L.custom); cb.textContent = L.custom ? "List: " + L.custom : "Custom lists"; cb.setAttribute("aria-pressed", String(!!L.custom));
   $("#listCount").textContent = (L.status === "ALL" ? "All" : lab[L.status]) + (L.custom ? " · " + L.custom : "") + " (" + view.length + ")";
+  const sum = $("#listSum"), st = lcSummary(L.entries, type); sum.hidden = !st; sum.textContent = st;
+  drawContinue(type, L, q);
   const body = $("#listBody"), shown = Math.min(view.length, L.shown);
-  const sig = [type, L.status, L.custom, q, JSON.stringify(f), ly.layout, ly.cols, ly.hideUnscored, ly.hideProgress, ly.hideAir, ly.showNotes, ly.showPriority, ly.quick, L.rev, view.length, nk].join("|");
+  const sig = [type, L.status, L.custom, q, JSON.stringify(f), ly.layout, ly.cols, ly.hideUnscored, ly.hideProgress, ly.hideAir, ly.hideCont, ly.showNotes, ly.showPriority, ly.quick, L.rev, view.length, nk].join("|");
   // Anime and Manga share this one box, so a list may only skip redrawing when the box still shows ITS cards (body.dataset.list).
   // Without that check, going back to a list that had not changed left the other list's cards on screen.
   const mine = body.dataset.list === type;
@@ -192,6 +194,25 @@ function renderList(opts){
   setListNote(L.offline ? "Offline. Showing your saved list" + (L.cachedAt ? " from " + new Date(L.cachedAt).toLocaleString() : "") + "." : L.refreshErr ? "Couldn't refresh your list (" + L.refreshErr + "). Showing your saved copy." : "");
   guardListLayout();
   if(opts && opts.keepScroll) window.scrollTo(0, y);
+}
+// The "Continue" strip above the status chips: the titles you are in the middle of, with the +1 button, so the next episode or chapter is one tap away.
+// It shows on All and on Watching/Reading, and steps aside while you search or look at one custom list.
+function drawContinue(type, L, q){
+  const box = $("#listCont"), rows = !ly.hideCont && !q && !L.custom && (L.status === "ALL" || L.status === "CURRENT") ? lcFind(L.entries, type) : [];
+  if(!rows.length){ box.hidden = true; box.replaceChildren(); return; }
+  const verb = type === "anime" ? "Continue watching" : "Continue reading", strip = el("div", "lctrack");
+  for(const { e, behind } of rows){
+    const m = e.m, total = type === "anime" ? m.episodes : m.chapters, tile = el("div", "lctile");
+    const main = el("button", "lcmain"); main.type = "button"; main.setAttribute("aria-label", tt(m) + ", " + e.progress + " of " + (total || "unknown"));
+    const cover = el("span", "lccover"), img = new Image(); img.alt = ""; img.loading = "lazy";
+    if(m.coverImage && m.coverImage.large) setCover(img, m.coverImage.large, true);
+    cover.append(img); if(behind > 0) cover.append(el("span", "lcnew", behind + " new"));
+    main.append(cover, el("span", "lct", tt(m)), el("span", "lcp", (type === "anime" ? "Ep " : "Ch ") + e.progress + (total ? " / " + total : "")));
+    main.onclick = () => openMedia(m.id); tile.append(main);
+    if(auth.token){ const plus = el("button", "lplus", "+1"); plus.type = "button"; plus.setAttribute("aria-label", "Add one " + (type === "anime" ? "episode" : "chapter")); plus.onclick = ev => { ev.stopPropagation(); bumpEntry(e, type, plus); }; tile.append(plus); }
+    strip.append(tile);
+  }
+  box.replaceChildren(el("div", "lch", verb), strip); box.hidden = false;
 }
 // Airing anime: "3 new" when episodes are out that you have not watched, otherwise when the next one airs.
 function airIn(secs){ return secs <= 0 ? "now" : secs < 3600 ? Math.max(1, Math.round(secs / 60)) + "m" : secs < 86400 ? Math.round(secs / 3600) + "h" : Math.round(secs / 86400) + "d"; }
@@ -334,7 +355,7 @@ $("#fsApply").onclick = () => {
 // Customise sheet
 const chipSet = (id, v) => document.querySelectorAll(id + " .chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.v === v)));
 function saveLy(){ LSset("wn_ly", ly); renderList(); }
-const CS_FLAGS = { csQuick: "quick", csHideUnscored: "hideUnscored", csHideAir: "hideAir", csShowNotes: "showNotes", csShowPriority: "showPriority", csHideProgress: "hideProgress" };
+const CS_FLAGS = { csQuick: "quick", csHideUnscored: "hideUnscored", csHideAir: "hideAir", csHideCont: "hideCont", csShowNotes: "showNotes", csShowPriority: "showPriority", csHideProgress: "hideProgress" };
 function drawBgState(){
   const has = !!lyBg;
   $("#csBgPrev").style.backgroundImage = has ? 'url("' + lyBg + '")' : ""; $("#csBgPrev").hidden = !has;
@@ -376,7 +397,7 @@ $("#csBgFile").onchange = async ev => {
   }catch(err){ toast(err.message || "Couldn't use that picture."); }
 };
 $("#csReset").onclick = () => {
-  Object.assign(ly, { layout: "grid", cols: 3, hideUnscored: false, hideProgress: false, quick: true, hideAir: false, showNotes: false, showPriority: false });
+  Object.assign(ly, { layout: "grid", cols: 3, hideUnscored: false, hideProgress: false, quick: true, hideAir: false, hideCont: false, showNotes: false, showPriority: false });
   lyBg = ""; try{ localStorage.removeItem(LYBG_KEY); }catch(_){} applyListBg(); LSset("wn_ly", ly); renderList(); openCust();
 };
 $("#csBgClear").onclick = () => { lyBg = ""; try{ localStorage.removeItem(LYBG_KEY); }catch(_){} applyListBg(); drawBgState(); };

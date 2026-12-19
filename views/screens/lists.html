@@ -1,14 +1,16 @@
 <section id="lists" hidden>
     <div id="listBg" hidden></div>
     <div class="lhead"><h2 id="listTitle">Anime List</h2><p class="sub" id="listCount"></p></div>
+    <p class="lsum" id="listSum" hidden></p>
     <div class="ltools">
-      <button class="mini" id="lSearchBtn">Search</button>
-      <button class="mini" id="lFilterBtn">Filter</button>
-      <button class="mini" id="lCustBtn">Customise</button>
-      <button class="mini" id="lListsBtn" hidden>Custom lists</button>
+      <button class="mini" id="lSearchBtn" type="button">Search</button>
+      <button class="mini" id="lFilterBtn" type="button" aria-label="Filter" title="Filter">Filter</button>
+      <button class="mini" id="lCustBtn" type="button" aria-label="Customise" title="Customise">Customise</button>
+      <button class="mini" id="lListsBtn" type="button" hidden>Custom lists</button>
     </div>
     <input id="listSearch" placeholder="Search this list" autocomplete="off" hidden style="margin-top:10px">
     <p class="sub" id="listNote" hidden style="margin-top:10px"></p>
+    <div class="lcont" id="listCont" hidden></div>
     <div class="srow" id="listStatus"></div>
     <div id="listBody"></div>
     <button class="go alt" id="listMore" hidden>Show more</button>
