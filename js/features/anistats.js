@@ -85,10 +85,19 @@ function asSections(st){
   return [side("anime"), side("manga")];
 }
 
+let asKind = "anime";   // which of the two lists the overview shows
 function drawAniStats(box, st, onRefresh){
   const S = asSections(st);
-  box.replaceChildren();
-  const head = el("div", "asrow"); head.append(el("h3", "asttl", "Anime"), el("h3", "asttl", "Manga")); box.append(head);
+  box.replaceChildren(); box.dataset.k = asKind;
+  // one list at a time (anime or manga) instead of two cramped columns side by side
+  const kinds = el("div", "seg askind");
+  for(const [k, label] of [["anime", "Anime"], ["manga", "Manga"]]){
+    const c = el("button", "chip", label); c.type = "button"; c.setAttribute("aria-pressed", String(k === asKind));
+    c.onclick = () => { asKind = k; box.dataset.k = k; kinds.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(x === c))); };
+    kinds.append(c);
+  }
+  box.append(kinds);
+  const head = el("div", "asrow ashead"); head.append(el("h3", "asttl", "Anime"), el("h3", "asttl", "Manga")); box.append(head);
   const sums = el("div", "asrow");
   for(const s of S){ const c = el("div", "asum"); for(const [big, small] of s.summary){ const r = el("div"); r.append(el("b", null, big), el("span", null, small)); c.append(r); } sums.append(c); }
   box.append(sums);

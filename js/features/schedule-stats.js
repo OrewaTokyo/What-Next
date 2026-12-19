@@ -75,10 +75,19 @@ function renderSchedule(){
   }
   if(schS.day !== "all" && !groups.has(schS.day)) schS.day = "all";
   const dayName = g => g.dd <= 0 ? "Today" : g.dd === 1 ? "Tomorrow" : g.at.toLocaleDateString([], { weekday: "long" });
-  const dayShort = g => g.dd <= 0 ? "Today" : g.dd === 1 ? "Tmrw" : g.at.toLocaleDateString([], { weekday: "short" });
+  const dayShort = g => g.dd <= 0 ? "Today" : g.dd === 1 ? "Tmrw" : g.at.toLocaleDateString([], { weekday: "short" }) + " " + g.at.getDate();
   const addChip = (v, text, n) => { const c = el("button", "chip", text); c.dataset.v = v; c.setAttribute("aria-pressed", String(schS.day === v)); c.append(el("i", null, String(n))); strip.append(c); };
   addChip("all", "All", rows.length); for(const [k, g] of groups) addChip(k, dayShort(g), g.rows.length);
   let waitingTotal = 0;
+  const upNext = schS.day === "all" ? rows.find(e => e.media.nextAiringEpisode.airingAt > Date.now() / 1000) : null;
+  if(upNext){
+    const x = upNext.media, n = x.nextAiringEpisode, secs = n.airingAt - Date.now() / 1000, hero = el("button", "schnext"), img = new Image();
+    hero.type = "button"; img.alt = ""; img.src = (x.coverImage && x.coverImage.large) || "";
+    const tx = el("span", "schnt");
+    tx.append(el("small", null, "Next episode"), el("b", null, tt(x)), el("span", null, "Episode " + n.episode + " · in " + fmtIn(secs)));
+    hero.append(img, tx, el("span", "schcd", fmtIn(secs)));
+    hero.onclick = () => openMedia(x.id); box.append(hero);
+  }
   for(const [k, g] of groups){
     if(schS.day !== "all" && schS.day !== k) continue;
     const head = el("div", "schday"); head.append(el("b", null, dayName(g)), el("span", null, g.dd <= 0 ? today.toLocaleDateString([], { month: "short", day: "numeric" }) : g.at.toLocaleDateString([], { month: "short", day: "numeric" })), el("i", null, g.rows.length + (g.rows.length === 1 ? " episode" : " episodes")));

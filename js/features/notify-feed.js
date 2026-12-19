@@ -51,12 +51,12 @@ async function nfBadge(){
   }catch(_){}
 }
 
-const nfWhen = at => new Date(at * 1000).toLocaleString([], { weekday: "short", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const nfTime = at => new Date(at * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 function nfRow(n, isNew){
   const L = nfLine(n, tt), card = el("div", "nfcard" + (isNew ? " fresh" : ""));
   const pic = el("div", "nfpic" + (L.user ? " user" : "")); if(L.cover){ const img = new Image(); img.alt = ""; img.loading = "lazy"; img.src = L.cover; pic.append(img); }
   const body = el("div", "nfbody");
-  body.append(el("div", "nfwhen", nfWhen(L.at)), el("div", "nftext", L.text));
+  body.append(el("div", "nfwhen", nfTime(L.at)), el("div", "nftext", L.text));
   if(L.sub) body.append(el("div", "nfsub", L.sub));
   let go = null, label = "";
   if(L.mid){ go = () => openMedia(L.mid); }
@@ -70,7 +70,13 @@ function nfRow(n, isNew){
 }
 function nfDraw(){
   const box = $("#nfList"); box.replaceChildren();
-  for(const n of nfS.rows) box.append(nfRow(n, (n.createdAt || 0) > nfS.seen));
+  // grouped by day, with the day as a heading and only the time on each card
+  const today = new Date(); today.setHours(0, 0, 0, 0); let last = "";
+  const dayLabel = at => { const d = new Date(at * 1000), dd = Math.round((today - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000); return dd <= 0 ? "Today" : dd === 1 ? "Yesterday" : d.toLocaleDateString([], { weekday: "long", day: "numeric", month: "short" }); };
+  for(const n of nfS.rows){
+    const label = n.createdAt ? dayLabel(n.createdAt) : ""; if(label && label !== last){ box.append(el("div", "nfday", label)); last = label; }
+    box.append(nfRow(n, (n.createdAt || 0) > nfS.seen));
+  }
   $("#nfMore").hidden = !nfS.more;
   if(nfS.err) $("#nfMsg").textContent = nfS.err;
   else if(!nfS.rows.length && !nfS.busy) $("#nfMsg").textContent = "Nothing here yet. You will see aired episodes, titles added to your list and activity from other people.";
