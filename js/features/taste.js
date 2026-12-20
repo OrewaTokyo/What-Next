@@ -3,7 +3,8 @@
 const TZ_F = "status score(format:POINT_100) progress completedAt{year} startedAt{year} media{id isAdult siteUrl format episodes chapters source studios(isMain:true){nodes{name}} title{romaji english native} countryOfOrigin coverImage{large} genres tags{name rank isMediaSpoiler} averageScore popularity startDate{year}}";
 const TZ_REF_Q = "query TasteRef($p:Int,$t:MediaType){Page(page:$p,perPage:50){media(type:$t,sort:POPULARITY_DESC,isAdult:false){id genres tags{name rank isMediaSpoiler}}}}";
 const TZ_REF_PAGES = 4;
-const tz = { type: "anime", token: 0, cache: {}, entries: {} };   // entries: your list as read, kept for "Compare with a friend"
+const tz = { type: "anime", panel: "overview", token: 0, cache: {}, entries: {} };   // entries: your list as read, kept for "Compare with a friend"
+const tzPanel = name => { tz.panel = name; document.querySelectorAll("#tzSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.p === name))); document.querySelectorAll("#tzBody .tzpanel").forEach(p => { p.hidden = p.id !== "tzp-" + name; }); };
 const tzKind = () => tz.type === "manga" ? "manga" : "anime";
 
 // The "average fan" sample: the most popular titles on AniList. Saved on this device with the 3-day card cache.
@@ -54,6 +55,12 @@ function tzRender(rep){
   const body = $("#tzBody"); body.replaceChildren();
   const kind = tzKind();
   if(!rep.ready){ body.append(el("div", "msg", "Add or finish at least " + TZ_MIN_TITLES + " " + kind + " titles and your taste report will appear here. You have " + rep.n + " so far.")); return; }
+  // four panels, one on screen at a time: Overview, Type, Insights, Discover
+  const P = {}, seg = el("div", "pfseg tzseg"); seg.id = "tzSeg";
+  for(const [k, label] of [["overview", "Overview"], ["type", "Type"], ["insights", "Insights"], ["discover", "Discover"]]){
+    P[k] = el("div", "tzpanel"); P[k].id = "tzp-" + k; P[k].hidden = k !== tz.panel;
+    const b = el("button", null, label); b.type = "button"; b.dataset.p = k; b.setAttribute("aria-pressed", String(k === tz.panel)); seg.append(b);
+  }
   // archetype
   const hero = el("div", "tzcard tzhero");
   hero.append(el("span", "tzk", "Archetype"), el("h3", "tzbig", rep.arch.name), el("p", "tzlead", rep.arch.line));
@@ -67,20 +74,21 @@ function tzRender(rep){
   if(ex && ex.runnerUp) hero.append(el("p", "tzalso", "Also in you: " + ex.runnerUp.name + " (" + ex.runnerUp.tag + " " + tzX(ex.runnerUp.lift) + ")"));
   const th = el("div", "tzths"); for(const t of rep.themes.up.concat(rep.themes.down)) th.append(tzTheme(t));
   if(th.childNodes.length) hero.append(el("span", "tzk tzk2", "Theme index"), th);
-  body.append(hero);
+  P.overview.append(hero);
   const strip = el("div", "tzstats");
   for(const [n, l] of [[rep.n, "Titles"], [rep.scored, "Rated"], [TZ_REF_PAGES * 50, "Popular titles compared"]]){ const c = el("div", "tzstat"); c.append(el("b", null, String(n)), el("span", null, l)); strip.append(c); }
-  body.append(strip);
+  P.overview.append(strip);
   if(ex){
     const sc = el("div", "tzcard tzsum"); sc.append(el("span", "tzk", "Your " + kind + " in a line"), el("p", "tzsumt", ex.summary));
-    const cf = el("div", "tzconf"); cf.append(el("b", "tzcl " + ex.confidence.level.toLowerCase(), ex.confidence.level + " confidence"), el("span", null, ex.confidence.line)); sc.append(cf); body.append(sc);
+    const cf = el("div", "tzconf"); cf.append(el("b", "tzcl " + ex.confidence.level.toLowerCase(), ex.confidence.level + " confidence"), el("span", null, ex.confidence.line)); sc.append(cf); P.overview.append(sc);
   }
+  P.overview.append(...tdCards(rep, kind));
   // personality type
   const ty = el("div", "tzcard"), head = el("div", "tzhead"); head.append(el("h3", "tzbig", rep.typeName), el("span", "tzcode", rep.code));
   const letters = el("div", "tzletters");
   for(const a of rep.axes){ const t = el("div", "tzlt"); t.append(el("b", null, a.letter), el("span", null, a.known ? (a.pos < 0.5 ? a.left.name : a.right.name) : "Needs ratings")); letters.append(t); }
   ty.append(el("span", "tzk", "Personality type"), head, letters, el("p", "tzlead", rep.typeLine));
-  body.append(ty);
+  P.type.append(ty);
   // four sliders
   rep.axes.forEach((a, i) => {
     const c = el("div", "tzcard"), top = el("div", "tzax");
@@ -107,7 +115,7 @@ function tzRender(rep){
         r.onclick = () => openMedia(g.m.id); c.append(r);
       }
     }
-    body.append(c);
+    P.type.append(c);
   });
   // vibes
   const vb = el("div", "tzcard"); vb.append(el("h3", "tzbig sm", "Your vibe"));
@@ -117,17 +125,18 @@ function tzRender(rep){
     r.append(side(v.left, 0, "l"), tzSlider(v.pos), side(v.right, 1, "r")); vb.append(r);
   }
   vb.append(el("p", "tzfoot", "Each side is compared with the average fan. In the middle, both sides pull equally."));
-  body.append(vb);
-  if(ex) tzExtra(rep, body, kind);
-  body.append(ttCard(kind));
-  body.append(tmCard(kind));
-  const share = el("button", "go", "Share my taste report"); share.onclick = () => tsOpen(rep); body.append(share);
-  body.append(el("p", "tzfoot", "Based on " + rep.n + " " + kind + " titles in your list (" + rep.scored + " rated), compared with the most popular titles on AniList."));
+  P.type.append(vb);
+  if(ex) tzExtra(rep, P.insights, kind, P.discover);
+  P.discover.append(ttCard(kind));
+  P.discover.append(tmCard(kind));
+  const share = el("button", "go", "Share my taste report"); share.onclick = () => tsOpen(rep); P.discover.append(share);
+  P.discover.append(el("p", "tzfoot", "Based on " + rep.n + " " + kind + " titles in your list (" + rep.scored + " rated), compared with the most popular titles on AniList."));
+  body.append(seg, P.overview, P.type, P.insights, P.discover);
 }
 
 // The extra cards: what your list says, how you rate, eras and formats, studios, and new titles to try.
-function tzExtra(rep, body, kind){
-  const x = rep.extra, card = (title) => { const c = el("div", "tzcard"); c.append(el("h3", "tzbig sm", title)); body.append(c); return c; };
+function tzExtra(rep, body, kind, nextBody){
+  const x = rep.extra, card = (title, into) => { const c = el("div", "tzcard"); c.append(el("h3", "tzbig sm", title)); (into || body).append(c); return c; };
   if(x.lines.length){
     const c = card("What your list says");
     for(const ln of x.lines){ const r = el("div", "tzins"), t = el("div"); t.append(el("b", null, ln.head), el("span", null, ln.body)); r.append(el("i", null, ln.icon), t); c.append(r); }
@@ -149,7 +158,7 @@ function tzExtra(rep, body, kind){
     const c = card("Studios you keep coming back to"), chips = el("div", "tzchips");
     for(const s of x.studios) chips.append(el("span", "tzcp", s.name + " · " + s.n)); c.append(chips);
   }
-  const next = card("Try next, picked from your taste"), row = el("div", "tzrow"); next.append(row);
+  const next = card("Try next, picked from your taste", nextBody), row = el("div", "tzrow"); next.append(row);
   row.append(el("div", "msg", "Looking for titles that are not on your lists…"));
   ptPool(rep.type).then(r => {
     const shown = (r.items || []).filter(i => !i.m.isAdult && !hide.has(i.m.id)).slice(0, 8);
@@ -167,7 +176,7 @@ async function tzGet(type){
   const ref = await tzRef(type), year = new Date().getFullYear(), rep = tzBuild(entries, ref, type, year);
   if(rep.ready){ try{ rep.extra = tiBuild(entries, rep, ref, type, year); }catch(_){ rep.extra = null; } }
   tz.cache[type] = rep; tz.entries[type] = entries;
-  if(rep.ready){ const s = tzSum(); s[type] = { name: rep.arch.name, code: rep.code, type: rep.typeName }; LSset("wn_taste_sum", s); tzEntry(); }
+  if(rep.ready){ const s = tzSum(); s[type] = { name: rep.arch.name, code: rep.code, type: rep.typeName }; LSset("wn_taste_sum", s); tzEntry(); tdRecord(rep, type); }
   return rep;
 }
 async function tzLoad(){
@@ -184,6 +193,7 @@ async function tzLoad(){
   }
 }
 function tasteOpen(){ tzLoad(); }
+$("#tzBody").addEventListener("click", ev => { const b = ev.target.closest("#tzSeg button"); if(b) tzPanel(b.dataset.p); });
 $("#tzKinds").addEventListener("click", ev => { const b = ev.target.closest(".chip"); if(!b || b.dataset.v === tz.type) return; tz.type = b.dataset.v; tzLoad(); });
 $("#tasteBtn").onclick = () => showTab("taste");
 tzEntry();

@@ -144,3 +144,29 @@
 .ttn{font-size:.85rem;opacity:.75}
 .ttnone{opacity:.7}
 .ttbest{display:block;margin-top:6px;padding:0;font:inherit;font-size:.85rem;color:var(--sakura);text-align:left;background:none;border:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+
+/* Four tabs (Overview, Type, Insights, Discover) and the newer cards: Taste DNA, badges */
+.tzseg{margin:16px 0 4px}
+.tzpanel[hidden]{display:none}
+.tddna .tzbig{margin-bottom:0}
+.tdsvg{display:block;width:100%;max-width:340px;margin:6px auto 2px;overflow:visible}
+.tdring{fill:none;stroke:var(--line);stroke-width:1}
+.tdring.mid{stroke:var(--muted);stroke-dasharray:3 4;opacity:.7}
+.tdspoke{stroke:var(--line);stroke-width:1}
+.tdarea{fill:var(--sakura);fill-opacity:.22;stroke:var(--sakura);stroke-width:2.2;stroke-linejoin:round}
+.tddot{fill:var(--sakura);stroke:var(--card);stroke-width:2}
+.tddot.unk{fill:var(--card);stroke:var(--muted);stroke-dasharray:2 2}
+.tdlab{fill:var(--ink);font-size:11.5px;font-weight:700}
+.tdvals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.tdv{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:14px;background:var(--chip)}
+.tdv b{font-size:1.25rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tdv span{color:var(--muted);font-size:.72rem}
+.tdv.unk b{background:none;color:var(--muted);-webkit-text-fill-color:currentColor}
+.tdbadges{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tdbadge{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:10px;border-radius:16px;background:var(--chip)}
+.tdbadge i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--card);font-style:normal;font-size:1.1rem}
+.tdbadge span{display:flex;flex-direction:column;min-width:0}
+.tdbadge b{font-size:.86rem;line-height:1.2}
+.tdbadge small{margin-top:2px;color:var(--muted);font-size:.72rem;line-height:1.3}
+body .tzseg{grid-template-columns:repeat(4,minmax(0,1fr))}
+body .tzseg button{padding:10px 2px;font-size:.85rem}
