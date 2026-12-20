@@ -361,6 +361,7 @@ async function tsRun(k, modeForFirst, opts = {}){
       + (st.same ? st.same + " already up to date. " : "") + (st.ahead ? st.ahead + " left alone (the target is further along). " : "") + (st.skipped ? st.skipped + " left alone (not on the target). " : "") + (st.noMal ? st.noMal + " have no MyAnimeList page. " : "") + (st.adult ? st.adult + " adult titles skipped. " : "")
       + (st.removed ? st.removed + " removed. " : "") + (st.rejected ? st.rejected + " rejected. " : "") + (st.cards ? st.cards + " card(s) posted to Discord. " : "") + st.failed + " failed.");
     ran = !stopped;
+    if(!opts.preview) tsHistAdd({ at: Date.now(), kind: k, targets, sent: (st.sentAl || 0) + (st.sentMal || 0), same: st.same || 0, failed: st.failed || 0, rejected: st.rejected || 0, cards: st.cards || 0, removed: st.removed || 0, seconds, stopped });
     if(c.dcOn && c.dcUrl && tsWebhookOk(c.dcUrl)){
       const report = { kind: K.label, source: src, targets: targets.map(t => TS_NAMES[t]), ...st, titles: c.dcTitles ? st.titles : [], seconds, stopped };
       if(!(c.dcQuiet && tsQuiet(report))){
@@ -425,7 +426,7 @@ function tsRenderStatus(){
   $("#syncStatus").textContent = "Source: " + (c.source || state.user || "not set") + "\nTargets: " + ([al ? "AniList (" + c.al.user + ")" : "", mal ? "MyAnimeList (" + (c.mal.user || "connected") + ")" : ""].filter(Boolean).join(", ") || "none connected yet") + "\n" + line("anime") + "\n" + line("manga");
   $("#tsAlState").textContent = al ? "Connected as " + c.al.user + "." : "Not connected."; $("#tsAlForget").hidden = !al;
   $("#tsMalState").textContent = mal ? "Connected as " + (c.mal.user || "your account") + "." : "Not connected."; $("#tsMalForget").hidden = !mal;
-  tsRenderChrome(c);
+  tsRenderChrome(c); tsRenderHero(c);
   // titles waiting for a decision
   const pb = $("#syncPending"); pb.replaceChildren();
   for(const k of ["anime", "manga"]){
@@ -442,6 +443,34 @@ function tsRenderStatus(){
   $("#syncProblems").hidden = !all.length; $("#syncProblemsHead").textContent = "Problems (" + all.length + ")";
   for(const p of all.slice(-30).reverse()){ const r = el("div", "tsfail"); r.append(el("b", null, p.title), el("span", null, TS_KINDS[p.k].label + " · " + TS_NAMES[p.t] + " · " + (p.kind === "rejected" ? "rejected, not retried until it changes" : "failed, will retry") + " · " + p.msg)); list.append(r); }
 }
+
+// ----- the top of the page: a tile for each list and for the next automatic sync, a hint while nothing can be copied to, and the recent syncs -----
+function tsHist(){ try{ const v = JSON.parse(localStorage.getItem(SH_KEY) || "[]"); return Array.isArray(v) ? v.filter(e => e && e.at > 0) : []; }catch(_){ return []; } }
+function tsHistAdd(e){ try{ localStorage.setItem(SH_KEY, JSON.stringify(shAdd(tsHist(), e))); }catch(_){ warnStorage("the sync history"); } }
+function tsOpenStep(id){ const d = $("#" + id); if(!d) return; d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); }
+function tsRenderHero(c){
+  const now = Date.now(), hist = tsHist(), box = $("#tsTiles"); if(!box) return;
+  const tile = (label, value, sub, state) => { const t = el("div", "tstile"); if(state) t.dataset.s = state; t.append(el("small", null, label), el("b", null, value), el("span", null, sub)); return t; };
+  const runs = [], tiles = [];
+  for(const k of ["anime", "manga"]){
+    const m = tsMem(k), n = Object.keys(m.media || {}).length, last = hist.find(e => e.kind === k);
+    runs.push(m.last_run || 0);
+    tiles.push(tile(TS_KINDS[k].label, shAgo(m.last_run, now), m.last_run ? n + " titles remembered" : "not synced yet", last ? shState(last) : ""));
+  }
+  const nx = shNext(c, runs, now); tiles.push(tile("Next sync", nx.text, nx.sub));
+  box.replaceChildren(...tiles);
+  const al = !!(c.al && c.al.token), mal = !!(c.mal && c.mal.access), dc = tsDcHook(c, "anime") || tsDcHook(c, "manga") || (c.dcUrl && tsWebhookOk(c.dcUrl));
+  const hint = shReady(al || mal, !!dc); $("#tsHint").hidden = !hint; $("#tsHintText").textContent = hint;
+  // recent syncs
+  const wrap = $("#tsHistory"), list = $("#tsHistList"); list.replaceChildren(); wrap.hidden = !hist.length; $("#tsHistPill").textContent = hist.length ? String(hist.length) : "";
+  for(const e of hist){
+    const row = el("div", "tshrow"), dot = el("i"); dot.dataset.s = shState(e);
+    const tx = el("span", "tsht"); tx.append(el("b", null, shLine(e)), el("small", null, shAgo(e.at, now) + (e.seconds ? " · took " + e.seconds + " s" : "")));
+    row.append(dot, tx); list.append(row);
+  }
+}
+$("#tsHintAl").onclick = () => tsOpenStep("tsd2"); $("#tsHintMal").onclick = () => tsOpenStep("tsd3");
+$("#tsHistClear").onclick = () => { try{ localStorage.removeItem(SH_KEY); }catch(_){} tsRenderHero(tsCfg()); };
 
 // ----- the look of the page: where the list goes, and a status pill on each section -----
 function tsRenderChrome(c){

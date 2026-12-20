@@ -3,15 +3,15 @@
   <h2 class="ph">AniList Triple Sync</h2>
   <p class="sub" style="margin:8px 0 0">Copies your list (the source) to a second AniList account and to MyAnimeList, for anime and manga. After the first run, only titles that changed are sent.</p>
   <div class="tsflow" id="tsFlow" aria-label="Where your list is copied"></div>
-  <div class="card" style="margin-top:16px">
-    <p class="sub" id="syncStatus" style="white-space:pre-line">Never synced.</p>
-    <div class="row" style="margin-top:12px">
-      <button class="go" id="syncNow" style="margin:0;flex:1 1 0;width:auto">Sync anime</button>
-      <button class="go" id="syncNowManga" style="margin:0;flex:1 1 0;width:auto">Sync manga</button>
-    </div>
-    <div class="row" style="margin-top:8px">
-      <button class="go alt" id="syncBoth" style="margin:0;flex:1 1 0;width:auto">Sync both</button>
-      <button class="go alt" id="syncPreview" style="margin:0;flex:1 1 0;width:auto">Preview</button>
+  <div class="card tshero" style="margin-top:16px">
+    <div class="tstiles" id="tsTiles"></div>
+    <div class="tshint" id="tsHint" hidden><span id="tsHintText"></span><div class="tsrow"><button class="chip" id="tsHintAl" type="button">Connect AniList</button><button class="chip" id="tsHintMal" type="button">Connect MyAnimeList</button></div></div>
+    <p class="sub sronly" id="syncStatus" style="white-space:pre-line">Never synced.</p>
+    <button class="go tsmain" id="syncBoth">Sync both</button>
+    <div class="tsacts">
+      <button class="go alt" id="syncNow">Sync anime</button>
+      <button class="go alt" id="syncNowManga">Sync manga</button>
+      <button class="go alt" id="syncPreview">Preview</button>
     </div>
     <button class="go alt" id="syncStop" hidden>Stop</button>
     <pre class="log" id="syncLog" hidden></pre>
@@ -22,6 +22,11 @@
     <div id="syncProblemList"></div>
     <div class="tsrow"><button class="chip" id="syncRetry">Try the rejected ones again</button><button class="chip" id="syncProblemsClear">Clear list</button></div>
   </div>
+
+  <details class="tsd tshistory" id="tsHistory" hidden>
+    <summary class="q tsq"><i class="tsn tslock" aria-hidden="true">🕘</i><span>Recent syncs</span><em class="tspill" id="tsHistPill"></em></summary>
+    <div class="card" style="margin-top:0"><div id="tsHistList"></div><div class="tsrow"><button class="chip" id="tsHistClear" type="button">Clear history</button></div></div>
+  </details>
 
   <div class="q tsq"><i class="tsn tslock" aria-hidden="true">🔒</i><span>Security</span><em class="tspill" id="tsSecPill"></em></div>
   <div class="card tssec" style="margin-top:0">
@@ -42,14 +47,17 @@
   <div class="q">Settings</div>
   <p class="sub" style="margin:0 0 6px">Everything below is saved on this device as you change it.</p>
 
-  <div class="q tsq"><i class="tsn">1</i><span>Source</span><em class="tspill" id="tsSrcPill"></em></div>
-  <div class="card" style="margin-top:0">
+  <details class="tsd" id="tsd1">
+    <summary class="q tsq"><i class="tsn">1</i><span>Source</span><em class="tspill" id="tsSrcPill"></em></summary>
+    <div class="card" style="margin-top:0">
     <label for="tsSource" style="margin-top:0">Source AniList username</label>
     <input id="tsSource" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="defaults to your login">
-  </div>
+    </div>
+  </details>
 
-  <div class="q tsq"><i class="tsn">2</i><span>Target AniList account</span><em class="tspill" id="tsAlPill"></em></div>
-  <div class="card" style="margin-top:0">
+  <details class="tsd" id="tsd2">
+    <summary class="q tsq"><i class="tsn">2</i><span>Target AniList account</span><em class="tspill" id="tsAlPill"></em></summary>
+    <div class="card" style="margin-top:0">
     <p class="sub" id="tsAlState" style="margin-top:0">Not connected.</p>
     <p class="sub">Make your own API client at anilist.co/settings/developer and set its Redirect URL to https://anilist.co/api/v2/oauth/pin. Log in with the account you want to copy to.</p>
     <label for="tsAlId">AniList client ID</label>
@@ -61,10 +69,12 @@
     <input id="tsAlCode" class="tscode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="paste it here">
     <button class="go" id="tsAlConnect" type="button">2. Connect</button>
     <button class="go alt" id="tsAlForget" type="button" hidden>Disconnect</button>
-  </div>
+    </div>
+  </details>
 
-  <div class="q tsq"><i class="tsn">3</i><span>MyAnimeList account</span><em class="tspill" id="tsMalPill"></em></div>
-  <div class="card" style="margin-top:0">
+  <details class="tsd" id="tsd3">
+    <summary class="q tsq"><i class="tsn">3</i><span>MyAnimeList account</span><em class="tspill" id="tsMalPill"></em></summary>
+    <div class="card" style="margin-top:0">
     <p class="sub" id="tsMalState" style="margin-top:0">Not connected.</p>
     <p class="sub">Make your own API app at myanimelist.net/apiconfig and give it a Redirect URL (for example http://localhost). Type the same one below.</p>
     <label for="tsMalId">MyAnimeList client ID</label>
@@ -78,10 +88,12 @@
     <input id="tsMalCode" class="tscode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="paste the whole address or just the code">
     <button class="go" id="tsMalConnect" type="button">2. Connect</button>
     <button class="go alt" id="tsMalForget" type="button" hidden>Disconnect</button>
-  </div>
+    </div>
+  </details>
 
-  <div class="q tsq"><i class="tsn">4</i><span>Discord (optional)</span><em class="tspill" id="tsDcPill"></em></div>
-  <div class="card" style="margin-top:0">
+  <details class="tsd" id="tsd4">
+    <summary class="q tsq"><i class="tsn">4</i><span>Discord (optional)</span><em class="tspill" id="tsDcPill"></em></summary>
+    <div class="card" style="margin-top:0">
     <p class="sub" style="margin-top:0">Three webhooks, each optional. They are links you make in Discord (channel settings > Integrations > Webhooks). Forum channels work: the cards are sorted into threads.</p>
     <b>Log report</b>
     <p class="sub" style="margin-top:4px">A short summary of each sync: counts and problems.</p>
@@ -107,10 +119,12 @@
     <label for="tsDcPreview">Look used by the test buttons</label>
     <select id="tsDcPreview"><option value="">Standard</option></select>
     <p class="sub" style="margin-top:8px">A list is themed when its name contains a theme name (for example Isekai, Iseki, Tensei, Rom Com, Fantasy, Movie, Fav, Planning, Plan to continue) and it has its own thread above: add new list names to that box. Lists without a theme use the standard card. Test cards go to General Updates, so your list threads stay clean.</p>
-  </div>
+    </div>
+  </details>
 
-  <div class="q tsq"><i class="tsn">5</i><span>Options</span></div>
-  <div class="card" style="margin-top:0">
+  <details class="tsd" id="tsd5">
+    <summary class="q tsq"><i class="tsn">5</i><span>Options</span></summary>
+    <div class="card" style="margin-top:0">
     <label class="chk"><input type="checkbox" id="tsSendAl"> Send to the target AniList account</label>
     <label class="chk"><input type="checkbox" id="tsSendMal"> Send to MyAnimeList</label>
     <label class="chk"><input type="checkbox" id="tsProtect"> Protect the targets: never lower progress, never clear a score, notes or dates, and leave titles that are further along there (checks each title first, so it is slower)</label>
@@ -126,5 +140,6 @@
     <button class="go" id="tsSave">Save settings</button>
     <button class="go alt" id="tsReset">Reset sync memory</button>
     <p class="sub" style="margin-top:12px">Your client IDs, client secrets, login tokens and webhook links are stored only on this device (encrypted in the Android app, see Security above). Resetting memory makes the next sync ask how to start again. A long sync only runs while the app is open, so the screen is kept awake during it.</p>
-  </div>
+    </div>
+  </details>
 </section>
